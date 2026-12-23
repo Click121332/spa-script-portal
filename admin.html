@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SPA admin portal</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#eef5ff;--soft:#a9bfe2;--line:#2c4a83;--cyan:#5cc8e6;--bad:#ffa28f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:linear-gradient(#0b3a92,#071a3d 420px) #071a3d;color:var(--ink);font:16px/1.5 Outfit,"Trebuchet MS",sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:22px clamp(14px,4vw,36px) 60px}
+.top{display:flex;align-items:center;gap:12px;font-size:21px}.top svg{width:50px;fill:#fff}.top button{margin-left:auto}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:600;margin:42px 0 6px}
+p{margin:0}.soft{color:var(--soft)}
+button,input,select{font:inherit;color:var(--ink);min-height:44px;border-radius:9px}
+button{border:1.5px solid var(--line);background:none;padding:0 14px;cursor:pointer;font-weight:500}
+button:hover{border-color:var(--cyan)}
+.go{background:var(--cyan);border-color:var(--cyan);color:#06193a;font-weight:600}
+input,select{width:100%;padding:0 12px;background:#0d2756;border:1.5px solid #5d7bb0}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+label{display:grid;gap:5px;font-weight:500}
+#add{display:grid;grid-template-columns:1fr 1.4fr .7fr auto;gap:12px;align-items:end;margin:28px 0 8px}
+.pw{display:flex;gap:6px}.pw button{flex:none}
+.msg{min-height:26px;color:var(--cyan)}.msg.bad{color:var(--bad)}
+#board{list-style:none;margin:12px 0 0;padding:8px 18px;background:#050d20;border-radius:14px;box-shadow:0 20px 50px #0006}
+#board li{display:grid;grid-template-columns:minmax(0,1fr) 165px 390px;gap:8px 18px;align-items:center;padding:14px 0}
+#board li+li{border-top:1px solid #17294f}
+.flaps{display:flex;gap:2px;perspective:300px}
+.flaps i{flex:0 1 25px;height:36px;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:clamp(12px,2.6vw,20px);border-radius:4px;background:linear-gradient(#1b2f5c 49%,#050d20 49% 51%,#14254b 51%);animation:flap .38s backwards}
+@keyframes flap{from{transform:rotateX(-90deg);opacity:0}}
+.off .flaps{opacity:.45}
+.state b{font-weight:600;color:#7fe3b5}.off .state b{color:var(--bad)}.state{font-size:14px;color:var(--soft);line-height:1.35}.state b{display:block;font-size:16px}
+.acts{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px}.acts button{font-size:14px;padding:0 11px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+dialog{width:min(420px,calc(100vw - 28px));border:0;border-radius:16px;padding:24px;background:#12305f;color:var(--ink)}
+dialog::backdrop{background:#030a1acc}dialog h2{margin:0 0 6px;font-size:24px;line-height:1.15}dialog form{display:grid;gap:14px}
+.end{display:flex;justify-content:flex-end;gap:8px}
+@media(max-width:940px){.acts{justify-content:flex-start}#add{grid-template-columns:1fr}#board li{grid-template-columns:1fr}.top button{margin-left:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><svg viewBox="40 36 672 412" aria-hidden="true"><path d="M45 428C150 372 210 350 272 300C342 244 390 150 403 42C414 95 417 160 408 212C392 258 330 312 240 355C190 379 135 400 98 412C78 419 60 426 45 428z"/><path d="M112 415C285 378 425 300 632 64C602 140 557 235 490 305C424 374 330 405 230 416C185 421 135 421 112 415z"/><path d="M45 428C75 422 95 424 125 424C300 425 400 375 480 325C560 275 610 266 706 250C642 280 620 315 560 360C490 410 400 440 300 441C220 443 120 438 45 428z"/></svg><span><b>south</b>pacific</span><button id="out">Sign out</button></div>
+<h1>Crew manifest</h1>
+<p class="soft">Everyone cleared on this board can sign in to the portal.</p>
+<form id="add" autocomplete="off">
+<label>Username<input id="name" maxlength="20" autocapitalize="none" spellcheck="false" autocomplete="off" required></label>
+<label for="pass">Password<span class="pw"><input id="pass" minlength="8" maxlength="128" autocapitalize="none" spellcheck="false" autocomplete="off" required><button type="button" data-make="pass">Make one</button></span></label>
+<label>Role<select id="role"><option value="staff">Staff</option><option value="admin">Admin</option></select></label>
+<button class="go">Add to crew</button>
+</form>
+<p class="msg" id="msg" role="status"></p>
+<ul id="board"></ul>
+</div>
+<dialog id="dlg" aria-labelledby="dt"><form id="df">
+<div><h2 id="dt"></h2><p class="soft" id="dp"></p></div>
+<label id="dl" for="np">New password<span class="pw"><input id="np" maxlength="128" autocapitalize="none" spellcheck="false" autocomplete="off"><button type="button" data-make="np">Make one</button></span></label>
+<p class="msg bad" id="dm" role="alert" hidden></p>
+<div class="end"><button type="button" id="no">Cancel</button><button class="go" id="yes"></button></div>
+</form></dialog>
+<script>
+{
+const $=i=>document.getElementById(i);
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+async function call(url,body){
+  let r,d;
+  try{r=await fetch(url,body?{method:'POST',headers:{'X-Portal':'1','Content-Type':'application/json'},body:JSON.stringify(body)}:{});d=await r.json()}
+  catch{throw Error("Can't reach the server. Is it still running?")}
+  if(r.status===401)location.replace('/');
+  if(!r.ok)throw Error(d.error);
+  return d;
+}
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').classList.toggle('bad',!!bad)};
+const seen=t=>t?'Last in '+new Date(t*1000).toLocaleDateString(undefined,{month:'short',day:'numeric'})+', '+new Date(t*1000).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'Never signed in';
+let flipped=new Set(),job;
+async function load(){
+  const {me,users}=await call('/api/users');
+  $('board').replaceChildren(...users.map((u,row)=>{
+    const fresh=!flipped.has(u.id);flipped.add(u.id);
+    const flaps=el('div',{className:'flaps',ariaHidden:'true'},...[...u.name].map((c,i)=>{const f=el('i',{textContent:c});f.style.animation=fresh?'':'none';f.style.animationDelay=Math.min(row,8)*90+i*35+'ms';return f}));
+    const act=(t,f)=>{const b=el('button',{textContent:t,onclick:f});b.setAttribute('aria-label',t+' '+u.name);return b};
+    const change=(c,done)=>async()=>{try{await call('/api/users/change',{id:u.id,...c});await load();say(done)}catch(e){say(e.message,1)}};
+    const acts=el('div',{className:'acts'},act('New password',()=>ask(u,'password')));
+    if(u.id!==me)acts.append(
+      act(u.role==='admin'?'Make staff':'Make admin',change({role:u.role==='admin'?'staff':'admin'},u.name+(u.role==='admin'?' is now staff.':' is now an admin.'))),
+      act(u.active?'Ground':'Clear to fly',change({active:!u.active},u.name+(u.active?" is grounded and can't sign in.":' can sign in again.'))),
+      act('Remove',()=>ask(u,'remove')));
+    return el('li',{className:u.active?'':'off'},
+      el('div',{},el('span',{className:'sr',textContent:u.name}),flaps),
+      el('div',{className:'state'},el('b',{textContent:u.active?'Cleared':'Grounded'}),(u.role==='admin'?'Admin':'Staff')+(u.id===me?' (you)':''),el('br'),seen(u.last_seen)),acts);
+  }));
+}
+function ask(u,kind){
+  job={u,kind};const pw=kind==='password';
+  $('dt').textContent=pw?'New password for '+u.name:'Remove '+u.name+'?';
+  $('dp').textContent=pw?'They get signed out on their other devices. Send them the new password yourself.':"They won't be able to sign in. This can't be undone.";
+  $('dl').hidden=!pw;$('np').value='';$('dm').hidden=true;$('yes').textContent=pw?'Save password':'Remove';$('dlg').showModal();
+}
+$('no').onclick=()=>$('dlg').close();
+$('df').onsubmit=async e=>{e.preventDefault();const {u,kind}=job;
+  try{
+    if(kind==='password')await call('/api/users/change',{id:u.id,password:$('np').value});else await call('/api/users/remove',{id:u.id});
+    $('np').value='';$('dlg').close();await load();say(kind==='password'?'New password saved for '+u.name+'.':u.name+' was removed.');
+  }catch(x){$('dm').textContent=x.message;$('dm').hidden=false}
+};
+$('add').onsubmit=async e=>{e.preventDefault();const name=$('name').value.trim();
+  try{await call('/api/users/add',{name,password:$('pass').value,role:$('role').value});e.target.reset();await load();say(name+' is on the crew.');$('name').focus()}catch(x){say(x.message,1)}
+};
+for(const b of document.querySelectorAll('[data-make]'))b.onclick=()=>{
+  const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',out=[];
+  while(out.length<14){const n=crypto.getRandomValues(new Uint8Array(1))[0];if(n<a.length*4)out.push(a[n%a.length])}
+  $(b.dataset.make).value=out.join('');
+};
+$('out').onclick=async()=>{try{await call('/api/logout',{});location.replace('/')}catch(x){say(x.message,1)}};
+load().catch(e=>say(e.message,1));
+}
+</script>
+</body>
+</html>

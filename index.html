@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 752 752'%3E%3Crect width='752' height='752' rx='150' fill='%230c2f7c'/%3E%3Cg fill='%23fff' transform='translate(0 132)'%3E%3Cpath d='M45 428C150 372 210 350 272 300C342 244 390 150 403 42C414 95 417 160 408 212C392 258 330 312 240 355C190 379 135 400 98 412C78 419 60 426 45 428z'/%3E%3Cpath d='M112 415C285 378 425 300 632 64C602 140 557 235 490 305C424 374 330 405 230 416C185 421 135 421 112 415z'/%3E%3Cpath d='M45 428C75 422 95 424 125 424C300 425 400 375 480 325C560 275 610 266 706 250C642 280 620 315 560 360C490 410 400 440 300 441C220 443 120 438 45 428z'/%3E%3C/g%3E%3C/svg%3E">
 <title>SPA Script Portal</title>
-<meta name="claude:search" content="Login screen for the SPA Script Portal, for the Roblox airline SouthPacific. A person types a username and password and presses Sign in; accounts are not connected yet. Shows the airline logo on a blue aircraft tail above a tropical sea, beside a clean sign-in form. Also: login page, staff portal, crew sign-in.">
+<meta name="claude:search" content="Login screen for the SPA Script Portal, for the Roblox airline SouthPacific. A person types a username and password and presses Sign in; the server checks them, then a boarding pass appears. Shows the airline logo on a blue aircraft tail above a tropical sea, beside a clean sign-in form. Also: login page, staff portal, crew sign-in.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
 <style>
@@ -106,6 +106,26 @@ input[aria-invalid=true]{border-color:var(--bad)!important}
 </form>
 </main>
 </div>
+<style>
+#pass{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:20px;overflow:hidden;background:linear-gradient(#0b3a92,#2a7fc0 55%,#d8f1f8);animation:in .3s}
+#pass .jet{position:absolute;left:0;bottom:12%;width:min(46vw,420px);animation:fly 2.6s cubic-bezier(.5,0,.8,.5) both}
+.ticket{position:relative;display:flex;width:min(560px,100%);color:#0a2458;filter:drop-shadow(0 24px 34px #04173a66);animation:rise .6s .1s cubic-bezier(.2,1.3,.4,1) backwards}
+.ticket>div{background:#fff;padding:22px;border-radius:16px}
+.ticket .main{flex:1}.ticket .stub{width:112px;border-left:3px dashed #9db4d6;display:grid;align-content:space-between;gap:12px;animation:tear .7s 1.7s both;transform-origin:0 100%}
+.ticket small{display:block;font-size:14px;color:#48597c}.ticket b{display:block;font-weight:600;line-height:1.15;overflow-wrap:anywhere}
+#pname{font-size:clamp(24px,6vw,36px);margin-bottom:16px}
+.bars{height:64px;background:repeating-linear-gradient(90deg,#0a2458 0 3px,#fff 3px 5px,#0a2458 5px 6px,#fff 6px 10px)}
+.stamp{position:absolute;right:130px;top:16px;padding:3px 10px;border:3px solid #0b7a55;border-radius:8px;color:#0b7a55;font-weight:600;font-size:18px;transform:rotate(9deg);animation:stamp .3s 1s backwards}
+@keyframes in{from{opacity:0}}
+@keyframes rise{from{transform:translateY(70vh) rotate(-7deg)}}
+@keyframes stamp{from{opacity:0;transform:scale(2.6) rotate(-12deg)}}
+@keyframes tear{to{transform:translate(20px,8px) rotate(8deg)}}
+@keyframes fly{from{transform:translate(-110%,30%) rotate(0)}to{transform:translate(110vw,-80vh) rotate(-17deg)}}
+</style>
+<div id="pass" role="status" hidden>
+<svg class="jet" viewBox="0 0 420 130" aria-hidden="true"><path fill="#0c2f7c" d="M22 8h34l58 56H42z"/><path fill="#f7fbff" d="M34 62h290c44 0 78 16 84 28-10 14-48 20-92 20H120C78 108 44 90 34 62z"/><path fill="#1565c0" d="M46 84h344c-16 18-42 26-74 26H120c-34-2-58-12-74-26z"/><path fill="#c9d9ea" d="M186 84h66l-92 44h-28z"/><path stroke="#0a2458" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 15" d="M130 74h210"/></svg>
+<div class="ticket"><div class="main"><small>Welcome aboard</small><b id="pname"></b><small>Now boarding</small><b id="pto"></b></div><span class="stamp">Cleared</span><div class="stub"><div><small>Class</small><b id="prole"></b></div><div class="bars"></div></div></div>
+</div>
 <script>
 {
 const $=i=>document.getElementById(i),u=$('username'),p=$('password'),r=$('remember'),st=$('status'),KEY='spa-portal-username';
@@ -119,20 +139,31 @@ p.addEventListener('input',()=>{mark(p,'perr',false);st.hidden=true});
 for(const k of ['keydown','keyup'])p.addEventListener(k,e=>{$('caps').hidden=!e.getModifierState?.('CapsLock')});
 p.addEventListener('blur',()=>{$('caps').hidden=true});
 
-// Replace this when accounts are ready: check the login on a server, never in this page.
-function signIn(){
-  st.textContent="Accounts aren't connected yet, so nobody can sign in. Nothing you typed was sent.";
-  st.hidden=false;
+// The password is checked by server.py, never in this page.
+const fail=t=>{st.textContent=t;st.hidden=false};
+async function signIn(){
+  let res,d;
+  $('go').disabled=true;$('go').textContent='Checking...';
+  try{
+    res=await fetch('/api/login',{method:'POST',headers:{'X-Portal':'1','Content-Type':'application/json'},body:JSON.stringify({username:u.value.trim(),password:p.value})});
+    d=await res.json();
+  }catch{fail("Can't reach the sign-in server. Start it with: python3 server.py")}
+  $('go').disabled=false;$('go').textContent='Sign in';
+  if(!d)return;
+  if(!res.ok){p.value='';fail(d.error);p.focus();return}
+  p.value='';save();
+  $('pname').textContent=d.name;$('pto').textContent=d.role==='admin'?'Admin portal':'Script portal';$('prole').textContent=d.role==='admin'?'Admin':'Staff';
+  $('pass').hidden=false;
+  setTimeout(()=>location.replace(d.next),matchMedia('(prefers-reduced-motion:reduce)').matches?900:2700);
 }
 $('login').addEventListener('submit',e=>{
   e.preventDefault();st.hidden=true;
   const a=!u.value.trim(),b=!p.value;
   mark(u,'uerr',a);mark(p,'perr',b);
   if(a||b){(a?u:p).focus();return}
-  save();signIn();p.value='';
+  signIn();
 });
 }
 </script>
-<script type="module">const h=self.claude?.hot,u=document.getElementById('username');let t=0;u.addEventListener('input',()=>{t=1;h?.snapshot(()=>({u:u.value}))});h?.ready(d=>{if(!t&&d?.u)u.value=d.u})</script>
 </body>
 </html>

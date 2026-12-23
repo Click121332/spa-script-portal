@@ -1,0 +1,278 @@
+"""SPA Script Portal server. Run: python3 server.py   (needs only Python 3.8+)
+
+Accounts are kept in data/portal.db, which git ignores. Passwords are stored
+as salted scrypt hashes, never as text.
+"""
+import getpass, hashlib, hmac, json, os, re, secrets, sqlite3, sys, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+DATA = Path(os.environ.get("PORTAL_DATA", ROOT / "data"))
+PORT = int(os.environ.get("PORT", 8080))
+SESSION_SECONDS = 12 * 3600
+MAX_FAILS, FAIL_WINDOW = 8, 300
+NAME = re.compile(r"[A-Za-z0-9_]{3,20}")
+ROLES = ("staff", "admin")
+LOCK = threading.RLock()
+fails = {}  # username -> times of recent wrong passwords
+
+
+def hash_password(password, salt=None):
+    salt = salt or secrets.token_bytes(16)
+    key = hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)
+    return salt.hex() + ":" + key.hex()
+
+
+def password_matches(password, stored):
+    salt = bytes.fromhex(stored.split(":")[0])
+    return hmac.compare_digest(hash_password(password, salt), stored)
+
+
+# Checked when a username does not exist, so both cases take the same time.
+DUMMY = hash_password(secrets.token_hex(16))
+
+
+def open_db():
+    DATA.mkdir(mode=0o700, exist_ok=True)
+    con = sqlite3.connect(DATA / "portal.db", check_same_thread=False, isolation_level=None)
+    con.row_factory = sqlite3.Row
+    con.executescript("""
+      PRAGMA foreign_keys=ON;
+      CREATE TABLE IF NOT EXISTS users(
+        id INTEGER PRIMARY KEY, name TEXT UNIQUE COLLATE NOCASE NOT NULL,
+        password TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'staff',
+        active INTEGER NOT NULL DEFAULT 1, last_seen INTEGER);
+      CREATE TABLE IF NOT EXISTS sessions(
+        token TEXT PRIMARY KEY, expires INTEGER NOT NULL,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE);
+    """)
+    return con
+
+
+def problem_with_password(p):
+    if not isinstance(p, str) or not 8 <= len(p) <= 128:
+        return "Use a password of 8 to 128 characters."
+
+
+def first_admin(con):
+    if con.execute("SELECT 1 FROM users WHERE role='admin'").fetchone():
+        return
+    name = os.environ.get("PORTAL_ADMIN", "Andrew")
+    password = os.environ.get("PORTAL_ADMIN_PASSWORD")
+    if password is None:
+        print(f"\nFirst run: choose the password for the admin account '{name}'.")
+        print("Nothing shows while you type. That is normal.")
+        while True:
+            password = getpass.getpass("Password: ")
+            bad = problem_with_password(password)
+            if bad:
+                print(bad)
+            elif password != getpass.getpass("Type it again: "):
+                print("Those did not match. Try again.")
+            else:
+                break
+    elif problem_with_password(password):
+        sys.exit(problem_with_password(password))
+    con.execute("INSERT INTO users(name,password,role) VALUES(?,?,'admin')", (name, hash_password(password)))
+    print(f"Admin account '{name}' is ready.\n")
+
+
+class Oops(Exception):
+    def __init__(self, status, message):
+        self.status, self.message = status, message
+
+
+class Portal(BaseHTTPRequestHandler):
+    server_version, sys_version = "SPA", ""
+
+    def log_message(self, fmt, *args):
+        print(self.log_date_time_string(), fmt % args)
+
+    # ---- replies ----
+    def reply(self, status, body=b"", kind="text/html; charset=utf-8", **headers):
+        self.send_response(status)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "same-origin")
+        for k, v in headers.items():
+            self.send_header(k.replace("_", "-"), v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def json(self, data, status=200, **headers):
+        self.reply(status, json.dumps(data).encode(), "application/json", **headers)
+
+    def cookie(self, token, age):
+        secure = "; Secure" if self.headers.get("X-Forwarded-Proto", "").startswith("https") else ""
+        return f"spa_session={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={age}{secure}"
+
+    # ---- who is asking ----
+    def token(self):
+        m = re.search(r"(?:^|;\s*)spa_session=([\w-]+)", self.headers.get("Cookie", ""))
+        return hashlib.sha256(m[1].encode()).hexdigest() if m else ""
+
+    def me(self):
+        with LOCK:
+            return DB.execute(
+                "SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id "
+                "WHERE s.token=? AND s.expires>? AND u.active=1", (self.token(), time.time())).fetchone()
+
+    def admin(self):
+        me = self.me()
+        if not me:
+            raise Oops(401, "Your sign-in ended. Sign in again.")
+        if me["role"] != "admin":
+            raise Oops(403, "Only admins can do that.")
+        return me
+
+    # ---- pages ----
+    def do_GET(self):
+        path, me = self.path.split("?")[0], self.me()
+        home = "/admin" if me and me["role"] == "admin" else "/home"
+        if path == "/api/me":
+            return self.json({"name": me["name"], "role": me["role"]} if me else {"name": None})
+        if path == "/api/users":
+            try:
+                me = self.admin()
+            except Oops as e:
+                return self.json({"error": e.message}, e.status)
+            with LOCK:
+                rows = DB.execute("SELECT id,name,role,active,last_seen FROM users ORDER BY role,name").fetchall()
+            return self.json({"me": me["id"], "users": [dict(r) for r in rows]})
+        # Only these three files are ever served, so data/ can't be reached.
+        if path in ("/", "/index.html"):
+            return self.reply(303, Location=home) if me else self.page("index.html")
+        if path in ("/home", "/admin"):
+            if not me:
+                return self.reply(303, Location="/")
+            if path == "/admin" and me["role"] != "admin":
+                return self.reply(303, Location="/home")
+            return self.page(path[1:] + ".html")
+        self.reply(404, b"Page not found")
+
+    def page(self, name):
+        self.reply(200, (ROOT / name).read_bytes())
+
+    # ---- actions ----
+    def do_POST(self):
+        try:
+            # Other websites can't send this header, so they can't act as a signed-in person.
+            if self.headers.get("X-Portal") != "1":
+                raise Oops(403, "That request did not come from the portal.")
+            try:
+                size = int(self.headers.get("Content-Length") or 0)
+                if not 0 <= size <= 10000:
+                    raise ValueError
+                body = json.loads(self.rfile.read(size) or b"{}")
+                if not isinstance(body, dict):
+                    raise ValueError
+            except ValueError:
+                raise Oops(400, "That request could not be read.")
+            action = {"/api/login": self.login, "/api/logout": self.logout, "/api/users/add": self.add,
+                      "/api/users/change": self.change, "/api/users/remove": self.remove}.get(self.path)
+            if not action:
+                raise Oops(404, "Not found.")
+            action(body)
+        except Oops as e:
+            self.json({"error": e.message}, e.status)
+
+    def login(self, b):
+        name, password = b.get("username"), b.get("password")
+        if not isinstance(name, str) or not isinstance(password, str) or len(password) > 128:
+            raise Oops(401, "That username or password isn't right.")
+        name = name.strip()
+        key, now = name.lower()[:40], time.time()
+        with LOCK:
+            for k in [k for k, v in fails.items() if now - v[-1] > FAIL_WINDOW]:
+                del fails[k]
+            recent = [t for t in fails.get(key, []) if now - t < FAIL_WINDOW]
+            if len(recent) >= MAX_FAILS:
+                raise Oops(429, "Too many tries. Wait 5 minutes, then try again.")
+            # Counted before the check, so many tries at once can't slip past.
+            fails[key] = recent + [now]
+            user = DB.execute("SELECT * FROM users WHERE name=?", (name,)).fetchone()
+        ok = password_matches(password, user["password"] if user else DUMMY)
+        if not (ok and user):
+            raise Oops(401, "That username or password isn't right.")
+        if not user["active"]:
+            raise Oops(403, "This account is grounded. Ask an admin to clear it.")
+        token = secrets.token_urlsafe(32)
+        with LOCK:
+            fails.pop(key, None)
+            DB.execute("DELETE FROM sessions WHERE expires<?", (now,))
+            DB.execute("INSERT INTO sessions VALUES(?,?,?)",
+                       (hashlib.sha256(token.encode()).hexdigest(), int(now + SESSION_SECONDS), user["id"]))
+            DB.execute("UPDATE users SET last_seen=? WHERE id=?", (int(now), user["id"]))
+        self.json({"name": user["name"], "role": user["role"],
+                   "next": "/admin" if user["role"] == "admin" else "/home"},
+                  Set_Cookie=self.cookie(token, SESSION_SECONDS))
+
+    def logout(self, b):
+        with LOCK:
+            DB.execute("DELETE FROM sessions WHERE token=?", (self.token(),))
+        self.json({"ok": True}, Set_Cookie=self.cookie("", 0))
+
+    def add(self, b):
+        self.admin()
+        name, role = b.get("name"), b.get("role", "staff")
+        if not isinstance(name, str) or not NAME.fullmatch(name.strip()):
+            raise Oops(400, "Usernames are 3 to 20 letters, numbers or underscores.")
+        bad = problem_with_password(b.get("password"))
+        if bad or role not in ROLES:
+            raise Oops(400, bad or "Pick staff or admin.")
+        hashed = hash_password(b["password"])
+        try:
+            with LOCK:
+                DB.execute("INSERT INTO users(name,password,role) VALUES(?,?,?)", (name.strip(), hashed, role))
+        except sqlite3.IntegrityError:
+            raise Oops(409, "That username is already on the list.")
+        self.json({"ok": True})
+
+    def target(self, b):
+        user = DB.execute("SELECT * FROM users WHERE id=?", (b.get("id"),)).fetchone() if type(b.get("id")) is int else None
+        if not user:
+            raise Oops(404, "That person is no longer on the list.")
+        return user
+
+    def change(self, b):
+        me = self.admin()
+        hashed = None
+        if "password" in b:
+            bad = problem_with_password(b["password"])
+            if bad:
+                raise Oops(400, bad)
+            hashed = hash_password(b["password"])
+        with LOCK:
+            user = self.target(b)
+            role, active = b.get("role", user["role"]), b.get("active", bool(user["active"]))
+            if role not in ROLES or not isinstance(active, bool):
+                raise Oops(400, "That change isn't allowed.")
+            if user["id"] == me["id"] and (role != "admin" or not active):
+                raise Oops(400, "You can't ground or demote yourself.")
+            DB.execute("UPDATE users SET role=?,active=?,password=? WHERE id=?",
+                       (role, int(active), hashed or user["password"], user["id"]))
+            if hashed or not active:  # sign them out everywhere, but keep this browser signed in
+                DB.execute("DELETE FROM sessions WHERE user_id=? AND token<>?", (user["id"], self.token()))
+        self.json({"ok": True})
+
+    def remove(self, b):
+        me = self.admin()
+        with LOCK:
+            user = self.target(b)
+            if user["id"] == me["id"]:
+                raise Oops(400, "You can't remove yourself.")
+            DB.execute("DELETE FROM users WHERE id=?", (user["id"],))
+        self.json({"ok": True})
+
+
+if __name__ == "__main__":
+    DB = open_db()
+    try:
+        first_admin(DB)
+        print(f"SPA Script Portal is running on port {PORT}. Press Ctrl+C to stop.")
+        ThreadingHTTPServer(("0.0.0.0", PORT), Portal).serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopped.")
