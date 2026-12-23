@@ -4,52 +4,31 @@
 <meta charset="utf-8">
 <title>SPA Script Portal</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/style.css">
 <style>
-:root{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#071a3d;color:#fff;font:16px/1.5 Outfit,"Trebuchet MS",sans-serif}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:20px clamp(16px,3vw,36px)}
-h1{font-size:clamp(26px,4vw,40px);line-height:1.1;font-weight:600;margin:0}p{margin:0}#sub{color:#a9bfe2}
-header>div{flex:1 1 280px}
-header a,header button{color:#fff;font:500 16px Outfit,"Trebuchet MS",sans-serif;min-height:44px;padding:9px 14px;border:1.5px solid #3d5c97;border-radius:9px;background:none;text-decoration:none;cursor:pointer}
-:focus-visible{outline:3px solid #fff;outline-offset:-5px}
-#doors{flex:1;display:grid;grid-template-columns:repeat(4,1fr);list-style:none;margin:0;padding:0}
-#doors li{display:grid}
-.door{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:420px;padding:26px clamp(14px,2vw,28px);color:var(--ink);background:var(--bg);text-decoration:none;overflow:hidden;animation:up .5s backwards}
-.door svg{position:absolute;left:50%;top:44%;width:min(76%,250px);transform:translate(-50%,-50%);transition:transform .3s}
-a.door:hover svg{transform:translate(-50%,-54%) scale(1.07)}
-.door b{font-size:clamp(23px,2.5vw,34px);line-height:1.1;font-weight:600}
-.flight{--bg:#0b3a92;--ink:#fff}.cabin{--bg:#5fd0e4;--ink:#06193a}.security{--bg:#f7fbff;--ink:#0a2458}.ground{--bg:#ffd166;--ink:#2b1d00}
-.shut{--bg:#0d2247;--ink:#a9bfe2;cursor:not-allowed}.shut svg{filter:grayscale(1);opacity:.22}
-@keyframes up{from{transform:translateY(40px);opacity:0}}
-@media(max-width:800px){#doors{grid-template-columns:1fr}.door{min-height:150px;padding-right:44%}.door svg{left:auto;right:16px;top:50%;width:122px;transform:translateY(-50%)}a.door:hover svg{transform:translateY(-54%)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-[hidden]{display:none!important}
+#doors{margin-top:18px;border-top:2px solid var(--ink)}#doors li{border-bottom:1px solid var(--line)}
+.door{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:74px;padding:0 10px;font-size:22px;text-decoration:none;color:var(--link)}a.door:hover{background:var(--shade)}.door span{font-size:15px;color:var(--soft)}div.door{color:var(--soft)}
 </style>
 </head>
 <body>
-<header><div><h1 id="hi">Where are you working?</h1><p id="sub" role="status">Pick your section.</p></div><a href="/admin" id="adm" hidden>Admin portal</a><button id="out">Sign out</button></header>
+<div class="top"><div class="in"><div class="logo"><svg viewBox="40 36 672 412" aria-hidden="true"><path d="M45 428C150 372 210 350 272 300C342 244 390 150 403 42C414 95 417 160 408 212C392 258 330 312 240 355C190 379 135 400 98 412C78 419 60 426 45 428z"/><path d="M112 415C285 378 425 300 632 64C602 140 557 235 490 305C424 374 330 405 230 416C185 421 135 421 112 415z"/><path d="M45 428C75 422 95 424 125 424C300 425 400 375 480 325C560 275 610 266 706 250C642 280 620 315 560 360C490 410 400 440 300 441C220 443 120 438 45 428z"/></svg><span><b>south</b>pacific</span></div><a href="/home" aria-current="page">Sections</a><a href="/scripts" class="adm" hidden>Scripts</a><a href="/admin" class="adm" hidden>Staff</a><button id="out">Sign out</button></div></div>
+<main class="in page">
+<h1>Sections</h1>
+<p class="soft" id="sub" role="status"></p>
 <ul id="doors"></ul>
-<template id="flight"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#061c4a"/><g transform="rotate(-9 100 100)"><path fill="#5fd0e4" d="M22 100a78 78 0 0 1 156 0z"/><path fill="#b5793f" d="M22 100a78 78 0 0 0 156 0z"/><path stroke="#fff" stroke-width="4" d="M22 100h156M80 78h40M88 62h24M72 46h56M80 122h40M88 138h24"/></g><path fill="none" stroke="#ffd166" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M42 104h34l12 14M158 104h-34l-12 14"/><circle cx="100" cy="104" r="6" fill="#ffd166"/></svg></template>
-<template id="cabin"><svg viewBox="0 0 200 200" aria-hidden="true"><rect x="34" y="8" width="132" height="184" rx="62" fill="#fff"/><rect x="50" y="24" width="100" height="152" rx="48" fill="#1565c0"/><clipPath id="w"><rect x="50" y="24" width="100" height="152" rx="48"/></clipPath><g clip-path="url(#w)"><circle cx="122" cy="66" r="15" fill="#fff6d8"/><path fill="#fff" d="M40 138c8-24 36-26 46-8 16-20 48-12 50 10 14-4 24 4 26 14v40H40z"/></g><path fill="#dfeaf5" d="M50 72c0-27 21-48 48-48h6c27 0 46 21 46 48z" opacity=".55"/><rect x="86" y="62" width="28" height="6" rx="3" fill="#8fa6c6"/></svg></template>
-<template id="security"><svg viewBox="0 0 200 200" aria-hidden="true"><path fill="#0b3a92" d="M100 8l76 26v58c0 48-32 82-76 100-44-18-76-52-76-100V34z"/><path fill="#5fd0e4" d="M100 26l59 20v46c0 38-24 64-59 80z"/><path fill="#1565c0" d="M100 26L41 46v46c0 38 24 64 59 80z"/><path fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" d="M68 98l24 24 42-48"/></svg></template>
-<template id="ground"><svg viewBox="0 0 200 200" aria-hidden="true"><g stroke-linecap="round"><path stroke="#0a2458" stroke-width="20" d="M44 176l24-34M156 176l-24-34"/><path stroke="#e8481c" stroke-width="24" d="M76 130l74-104M124 130L50 26"/><path stroke="#ffb08f" stroke-width="7" d="M80 124l68-96M120 124L52 28"/></g></svg></template>
+</main>
 <script>
 {
 const $=i=>document.getElementById(i);
-const out=async()=>{try{await fetch('/api/logout',{method:'POST',headers:{'X-Portal':'1'}});location.replace('/')}catch{$('sub').textContent="Can't reach the server, so you're still signed in."}};
-$('out').onclick=out;
+$('out').onclick=async()=>{try{await fetch('/api/logout',{method:'POST',headers:{'X-Portal':'1'}});location.replace('/')}catch{$('sub').textContent="Can't reach the server, so you're still signed in."}};
 fetch('/api/me').then(async r=>{
   if(r.status===401)return location.replace('/');
-  const d=await r.json(),n=d.sections.filter(s=>s.open).length;
-  $('hi').textContent='Where are you working, '+d.name+'?';$('adm').hidden=d.role!=='admin';
-  $('sub').textContent=n?'Pick your section.':"You aren't qualified for a section yet. Ask an admin to add one.";
-  $('doors').append(...d.sections.map((s,i)=>{
-    const li=document.createElement('li'),a=document.createElement(s.open?'a':'div'),b=document.createElement('b'),t=document.createElement('span');
-    a.className='door '+(s.open?s.id:'shut');a.style.animationDelay=i*80+'ms';if(s.open)a.href='/section/'+s.id;
-    b.textContent=s.name;t.textContent=s.open?'Open':'Not qualified';
-    a.append($(s.id).content.cloneNode(true),b,t);li.append(a);return li;
+  const d=await r.json();
+  for(const a of document.querySelectorAll('.adm'))a.hidden=d.role!=='admin';
+  $('sub').textContent=d.sections.some(s=>s.open)?'Signed in as '+d.name:"You aren't qualified for a section yet. Ask an admin to add one.";
+  $('doors').append(...d.sections.map(s=>{
+    const li=document.createElement('li'),a=document.createElement(s.open?'a':'div'),t=document.createElement('span');
+    a.className='door';if(s.open)a.href='/section/'+s.id;t.textContent=s.open?'Open':'Not qualified';a.append(s.name,t);li.append(a);return li;
   }));
 }).catch(()=>{$('sub').textContent="Can't reach the server. Is it still running?"});
 }

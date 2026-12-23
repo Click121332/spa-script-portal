@@ -53,7 +53,7 @@ def open_db():
       CREATE TABLE IF NOT EXISTS scripts(
         id INTEGER PRIMARY KEY, section TEXT NOT NULL, title TEXT NOT NULL,
         text TEXT NOT NULL, position INTEGER NOT NULL);
-      CREATE TABLE IF NOT EXISTS shared(id INTEGER PRIMARY KEY CHECK(id=1), flight TEXT NOT NULL);
+      DROP TABLE IF EXISTS shared;
     """)
     # Older copies of the database don't have this column yet.
     if "quals" not in [c["name"] for c in con.execute("PRAGMA table_info(users)")]:
@@ -203,11 +203,13 @@ class Portal(BaseHTTPRequestHandler):
                                   (path[13:],)).fetchall()
                 phases = DB.execute("SELECT id,name FROM phases WHERE section=? ORDER BY position,id", (path[13:],)).fetchall()
             return self.json({"scripts": [dict(r) for r in rows], "phases": [dict(r) for r in phases]})
-        if path in ("/api/weather", "/api/flight", "/api/backup"):
+        if path in ("/api/weather", "/api/backup"):
             if not me:
                 return self.json({"error": "Your sign-in ended. Sign in again."}, 401)
-            return {"/api/weather": self.weather, "/api/flight": self.flight, "/api/backup": self.backup}[path](me)
+            return {"/api/weather": self.weather, "/api/backup": self.backup}[path](me)
         # Only the pages named here are ever served, so data/ can't be reached.
+        if path == "/style.css":
+            return self.reply(200, (ROOT / "style.css").read_bytes(), "text/css; charset=utf-8")
         if path in ("/", "/index.html"):
             return self.reply(303, Location=home) if me else self.page("index.html")
         if path in ("/home", "/admin", "/scripts"):
@@ -249,7 +251,7 @@ class Portal(BaseHTTPRequestHandler):
                       "/api/scripts/save": self.save_script, "/api/scripts/move": self.move_script,
                       "/api/scripts/remove": self.remove_script, "/api/scripts/starters": self.add_starters,
                       "/api/phases/save": self.save_phase, "/api/phases/move": self.move_phase,
-                      "/api/phases/remove": self.remove_phase, "/api/flight": self.share_flight,
+                      "/api/phases/remove": self.remove_phase,
                       "/api/import": self.import_backup}.get(self.path)
             if not action:
                 raise Oops(404, "Not found.")
@@ -276,7 +278,7 @@ class Portal(BaseHTTPRequestHandler):
         if not (ok and user):
             raise Oops(401, "That username or password isn't right.")
         if not user["active"]:
-            raise Oops(403, "This account is grounded. Ask an admin to clear it.")
+            raise Oops(403, "This account is suspended. Ask an admin about it.")
         token = secrets.token_urlsafe(32)
         with LOCK:
             fails.pop(key, None)
@@ -333,7 +335,7 @@ class Portal(BaseHTTPRequestHandler):
             if role not in ROLES or not isinstance(active, bool):
                 raise Oops(400, "That change isn't allowed.")
             if user["id"] == me["id"] and (role != "admin" or not active):
-                raise Oops(400, "You can't ground or demote yourself.")
+                raise Oops(400, "You can't suspend or demote yourself.")
             quals = {q for q in user["quals"].split(",") if q}
             if "section" in b:
                 if b["section"] not in list(SECTIONS) or not isinstance(b.get("qualified"), bool):
@@ -508,7 +510,7 @@ class Portal(BaseHTTPRequestHandler):
             raise Oops(400, "That isn't a script backup from this portal.")
         self.json({"added": self.bring_in(items)})
 
-    # ---- flight details ----
+    # ---- weather ----
     def weather(self, me):
         q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
         place, pick = q.get("place", [""])[0].strip(), q.get("pick", ["0"])[0]
@@ -519,29 +521,6 @@ class Portal(BaseHTTPRequestHandler):
         except (OSError, ValueError, KeyError, TypeError) as e:
             print("Weather lookup failed:", repr(e))
             self.json({"error": "The weather service isn't answering."}, 502)
-
-    def flight(self, me):
-        with LOCK:
-            row = DB.execute("SELECT flight FROM shared").fetchone()
-        shared = json.loads(row["flight"]) if row else None
-        if shared and time.time() - shared["at"] > 12 * 3600:
-            shared = None
-        self.json({"shared": shared})
-
-    def share_flight(self, b):
-        me = self.me()
-        if not me:
-            raise Oops(401, "Your sign-in ended. Sign in again.")
-        if not sections_for(me):
-            raise Oops(403, "You need a section before you can share a flight.")
-        v = b.get("values")
-        if not isinstance(v, dict) or len(v) > 40 or any(
-                not re.fullmatch(r"[a-z][a-z0-9 ]{0,29}", k) or not isinstance(x, str) or len(x) > 80 for k, x in v.items()):
-            raise Oops(400, "Those flight details can't be shared.")
-        flight = {"by": me["name"], "at": time.time(), "values": v}
-        with LOCK:
-            DB.execute("INSERT OR REPLACE INTO shared VALUES(1,?)", (json.dumps(flight),))
-        self.json({"shared": flight})
 
 
 if __name__ == "__main__":

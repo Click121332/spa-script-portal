@@ -4,90 +4,53 @@
 <meta charset="utf-8">
 <title>SPA Script Portal</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/style.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eaf6fb,#071a3d);--card:light-dark(#fff,#0d2756);--ink:light-dark(#0a2458,#eef5ff);--soft:light-dark(#48597c,#a9bfe2);--line:light-dark(#c5d8e8,#2c4a83);--btn:light-dark(#1250ab,#5cc8e6);--on:light-dark(#fff,#06193a);--fill:light-dark(#d3f1e4,#0f4f4a);--miss:light-dark(#ffe2ad,#6b4700)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 Outfit,"Trebuchet MS",sans-serif;overflow-x:clip}
-p{margin:0}.in{max-width:1080px;margin:auto;padding-inline:clamp(14px,4vw,36px)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
-button,input,select{font:inherit;color:var(--ink);min-height:44px;border-radius:9px}
-button{font-size:15px;font-weight:500;padding:0 14px;border:1.5px solid var(--line);color:var(--btn);background:none;cursor:pointer}button:hover{border-color:var(--btn)}
-.go{background:var(--btn);border-color:var(--btn);color:var(--on);font-weight:600}button.did{background:#0b7a55;border-color:#0b7a55;color:#fff}
-:focus-visible{outline:3px solid #2a9bd3;outline-offset:2px}
-
-/* The sky at the destination */
-#sky{position:relative;overflow:hidden;color:#fff;padding:14px 0 96px;background:#0b3a92}
-.security #sky{background:#1565c0}.ground #sky{background:#7a4a00}.cabin #sky{background:#0a6c86}
-#sky[data-w=sun]{background:linear-gradient(#0a56a8,#1877b5)!important}#sky[data-w=night]{background:linear-gradient(#040b1d,#16376b)!important}
-#sky[data-w=cloud]{background:linear-gradient(#3b5270,#56708d)!important}#sky[data-w=rain]{background:linear-gradient(#1b2f44,#35526d)!important}
-#sky[data-w=snow]{background:linear-gradient(#3f5876,#587290)!important}#sky[data-w=storm]{background:linear-gradient(#15172b,#3a3560)!important}
-#sky>.in{position:relative;z-index:2}
-#fx{position:absolute;inset:-60px 0 0;pointer-events:none}
-[data-w=sun] #fx{background:radial-gradient(circle at 62% 46%,#fff3c4 0 44px,#ffe08a55 45px 74px,#ffe08a22 75px 112px,transparent 113px)}
-[data-w=night] #fx{background:radial-gradient(circle at 62% 46%,#f3f1de 0 34px,#f3f1de1f 35px 62px,transparent 63px),radial-gradient(#fff 1.2px,transparent 1.7px) 12px 20px/97px 83px,radial-gradient(#ffffffa0 1px,transparent 1.5px) 50px 40px/61px 71px}
-[data-w=cloud] #fx{background:radial-gradient(ellipse 120px 34px at 50% 50%,#ffffff40 98%,transparent) 8% 38%/420px 210px,radial-gradient(ellipse 80px 26px at 50% 50%,#ffffff30 98%,transparent) 60px 90px/330px 170px;animation:clouds 60s linear infinite}
-[data-w=rain] #fx,[data-w=storm] #fx{background:repeating-linear-gradient(100deg,transparent 0 24px,#cfe6ff3d 24px 25.500px),repeating-linear-gradient(100deg,transparent 0 41px,#cfe6ff2b 41px 43px);animation:pour .35s linear infinite}
-[data-w=snow] #fx{background:radial-gradient(#fff 2.4px,transparent 3px) 0 0/60px 60px,radial-gradient(#ffffffb0 1.6px,transparent 2.2px) 24px 30px/44px 60px;animation:rain 5s linear infinite}
-@keyframes pour{to{transform:translate(-10.4px,59px)}}@keyframes rain{to{transform:translateY(60px)}}@keyframes clouds{to{background-position:calc(8% + 420px) 38%,390px 90px}}
-#sky a{color:#fff;font-weight:500;display:inline-block;padding:9px 0}
-.big{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 40px;margin-top:12px}
-h1{font-size:clamp(38px,7vw,66px);line-height:1;font-weight:600;margin:0}
-#wx{text-align:right;line-height:1.25;text-shadow:0 1px 8px #0008;margin-left:auto}#wx b{display:block;font-size:clamp(26px,4vw,38px);font-weight:600;line-height:1.1}
-
-/* Boarding pass */
-#pass{position:relative;z-index:3;margin-top:-72px;background:var(--card);border-radius:18px;box-shadow:0 16px 40px #0a24582e}
-#pass summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;padding:16px 22px;cursor:pointer;list-style:none;border-radius:18px}
-#pass summary::-webkit-details-marker{display:none}
-#pass summary b{font-size:21px;font-weight:600;flex:1 1 auto;overflow-wrap:anywhere}#pass summary span{color:var(--btn);font-weight:500;font-size:15px}
-.tix{display:grid;grid-template-columns:1fr 210px}
-#fields{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:4px 22px 24px;align-content:start}
-#fields label{display:block;font-size:14px;color:var(--soft)}
-#fields input,#fields select{width:100%;padding:0 11px;font-size:17px;font-weight:500;background:var(--bg);border:1.5px solid #8292b1}
-#fields .two{grid-column:span 2}#hint{grid-column:1/-1;font-size:14px;color:var(--soft)}
-.stub{position:relative;border-left:3px dashed var(--line);padding:4px 20px 22px;display:grid;gap:9px;align-content:start}
-.bars{height:46px;color:var(--ink);background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 5px,currentColor 5px 6px,transparent 6px 10px)}
-#offer{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 22px;background:var(--fill);border-radius:0 0 18px 18px}#offer p{flex:1 1 220px}
-
-/* Flight path */
-#path{overflow-x:auto;margin:22px 0 0;scrollbar-width:thin}
-#track{position:relative;height:128px;min-width:100%}
-#track>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#track>svg path{fill:none;stroke:light-dark(#7fa3c4,#4a6ba6);stroke-width:3;stroke-dasharray:2 8;stroke-linecap:round}
-#track button{position:absolute;transform:translate(-50%,-14px);width:112px;min-height:76px;padding:34px 2px 0;border:0;color:var(--soft);line-height:1.15;font-size:15px;display:block;vertical-align:top}
-#track button::before{content:"";position:absolute;left:50%;top:7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);border:3px solid light-dark(#5d86ad,#7fa0d8)}
-#track .has::before{background:light-dark(#5d86ad,#7fa0d8)}#track [aria-pressed=true]{color:var(--ink);font-weight:600}#track [aria-pressed=true]::before{opacity:0}
-#jet{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none;transition:left .6s cubic-bezier(.4,0,.2,1),top .6s;color:var(--btn)}#jet svg{fill:currentColor;filter:drop-shadow(0 3px 4px #0003)}
-
-/* Scripts */
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:20px 0 14px}.bar h2{flex:1 1 220px;font-size:30px;line-height:1.1;font-weight:600;margin:0}
-#find{width:min(260px,100%);padding:0 14px;background:var(--card);border:1.5px solid #8292b1}
-#list{display:grid;gap:16px}
-article{background:var(--card);border-radius:16px;padding:20px 22px}
-.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}h3{flex:1 1 200px;font-size:22px;line-height:1.2;font-weight:600;margin:0;overflow-wrap:anywhere}
-.line{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:14px;align-items:center;padding:5px 0}.line button{padding:0}.gap{height:12px}
-.line.done .txt{opacity:.55}.txt{white-space:pre-wrap;overflow-wrap:anywhere}
-.txt mark{background:var(--fill);color:inherit;border-radius:5px;padding:1px 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.txt mark.no{background:var(--miss)}
-#next{margin:20px 0 0}footer{padding:44px 0 90px;font-size:14px;color:var(--soft)}footer a{color:var(--btn)}
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100vw - 28px);padding:11px 18px;border-radius:12px;background:#0a2458;color:#fff;box-shadow:0 8px 26px #0006;z-index:9;width:max-content}#toast:empty{display:none}
-@media(max-width:860px){.tix{grid-template-columns:1fr}#fields{grid-template-columns:1fr 1fr}.stub{border-left:0;border-top:3px dashed var(--line);margin:0 22px;padding:16px 0 20px;grid-template-columns:1fr 1fr}.bars{display:none}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#name{margin-bottom:14px}
+#pass{border:1px solid var(--line)}
+#pass summary{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:44px;padding:0 12px;background:var(--shade);cursor:pointer;list-style:none}#pass summary::-webkit-details-marker{display:none}#pass summary span{color:var(--link);text-decoration:underline;text-underline-offset:3px}
+/* joined boxes, like a paper flight form */
+#fields{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line)}
+#fields label{gap:0;padding:7px 0 0;font-size:13px;color:var(--soft);border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0;padding-left:12px}
+#fields .two{grid-column:span 2}
+#fields input{border:0;background:none;padding:0;min-height:36px;font-size:17px}#fields input:focus{outline:0}#fields label:focus-within{box-shadow:inset 0 0 0 2px #1f7fe0}
+#fields input::placeholder{color:light-dark(#7a8592,#8491a3)}.fn{display:flex;align-items:center;gap:1px;font-size:17px;color:var(--ink)}
+.foot{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;padding:6px 12px;border-top:1px solid var(--line)}
+#wxrow{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;flex:1 1 300px}#pick{width:auto;max-width:100%}
+.cols{display:grid;grid-template-columns:200px minmax(0,1fr);gap:34px;margin-top:28px;align-items:start}.cols:has(#path[hidden]){grid-template-columns:1fr}
+#path{border-top:1px solid var(--line)}#path button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);padding:0 10px}
+#path span{color:var(--soft);font-size:14px}#path .none{color:var(--soft)}#path [aria-pressed=true]{background:#0c2f7c;color:#fff}#path [aria-pressed=true] span{color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-bottom:6px}#find{width:230px}
+article{padding:18px 0 22px;border-top:1px solid var(--line)}article:first-child{border-top:2px solid var(--ink)}
+.head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}.head h3{flex:1 1 180px;font-size:18px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:12px;align-items:center;min-height:44px}.line+.line{border-top:1px dotted var(--line)}.gap{height:12px}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;padding:6px 0}.line.done .txt{color:var(--soft)}
+.txt mark{background:none;color:inherit;font-weight:bold}.txt mark.no{color:var(--bad)}
+button.did{color:var(--ok);text-decoration:none}.go.did{color:#fff}
+footer{margin-top:40px;font-size:13px;color:var(--soft)}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 28px);padding:10px 16px;background:#14202e;color:#fff}#toast:empty{display:none}
+@media(max-width:760px){#fields{grid-template-columns:1fr 1fr}#fields .two{grid-column:auto}.cols{grid-template-columns:1fr;gap:20px}#path{display:flex;overflow-x:auto;border:1px solid var(--line)}#path button{width:auto;flex:none;border:0;border-right:1px solid var(--line)}}
 </style>
 </head>
 <body>
-<div id="sky"><div id="fx"></div><div class="in"><a href="/home">All sections</a><div class="big"><h1 id="name"></h1><p id="wx" hidden></p></div></div></div>
-<main class="in">
+<div class="top"><div class="in"><div class="logo"><svg viewBox="40 36 672 412" aria-hidden="true"><path d="M45 428C150 372 210 350 272 300C342 244 390 150 403 42C414 95 417 160 408 212C392 258 330 312 240 355C190 379 135 400 98 412C78 419 60 426 45 428z"/><path d="M112 415C285 378 425 300 632 64C602 140 557 235 490 305C424 374 330 405 230 416C185 421 135 421 112 415z"/><path d="M45 428C75 422 95 424 125 424C300 425 400 375 480 325C560 275 610 266 706 250C642 280 620 315 560 360C490 410 400 440 300 441C220 443 120 438 45 428z"/></svg><span><b>south</b>pacific</span></div><a href="/home">Sections</a><a href="/scripts" class="adm" hidden>Scripts</a><a href="/admin" class="adm" hidden>Staff</a><button id="out">Sign out</button></div></div>
+<main class="in page">
+<h1 id="name"></h1>
 <details id="pass" open>
 <summary><b id="sum">Flight details</b><span id="tog">Hide</span></summary>
-<div class="tix"><div id="fields"></div><div class="stub"><div class="bars" aria-hidden="true"></div><button class="go" id="share">Share with crew</button><button id="reset">New flight</button></div></div>
-<div id="offer" hidden><p id="otext"></p><button class="go" id="use">Use it</button><button id="nah">No thanks</button></div>
+<div id="fields"></div>
+<div class="foot"><div id="wxrow" hidden><span class="soft">Weather</span><span id="wx" role="status"></span><select id="pick" aria-label="Which place" hidden></select></div><button class="plain" id="reset">New flight</button></div>
 </details>
-<div id="path" hidden><div id="track" role="group" aria-label="Phases"></div></div>
-<div class="bar"><h2 id="ptitle"></h2><label class="sr" for="find">Search every phase</label><input id="find" type="search" placeholder="Search every phase" hidden></div>
-<p id="note" role="status">Loading scripts...</p>
+<div class="cols">
+<div id="path" role="group" aria-label="Phases" hidden></div>
+<div>
+<div class="bar"><h2 id="ptitle"></h2><label class="sr" for="find">Search all scripts</label><input id="find" type="search" placeholder="Search all scripts" hidden></div>
+<p id="note" role="status">Loading...</p>
 <div id="list"></div>
-<button class="go" id="next" hidden></button>
+<button id="next" hidden></button>
 <footer id="credit" hidden>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, CC BY 4.0</footer>
+</div>
+</div>
 </main>
 <div id="toast" role="status"></div>
 <script>
@@ -103,7 +66,7 @@ async function get(url,body){
 
 /* ---- flight details: v holds what was typed, kept in this browser ---- */
 const CORE=['flight number','from','destination','gate','departure time','flight time','aircraft','captain'];
-const EG={'flight number':'SP204',from:'Auckland',destination:'Nadi',gate:'4','departure time':'6:30 PM','flight time':'3 hours',aircraft:'Airbus A320',captain:'Captain Mango'};
+const EG={'flight number':'204',from:'Auckland',destination:'Nadi',gate:'4','departure time':'6:30 PM','flight time':'3 hours',aircraft:'Airbus A320',captain:'Captain Mango'};
 const LIVE=['weather','temperature','wind','local time'],WORD=/\{([A-Za-z][A-Za-z0-9 ]{0,29})\}/g;
 let me,v={},wx=null,scripts=[],phases=[],used=new Set(),paint=[],KEY;
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -132,35 +95,34 @@ function refresh(){
   for(const f of paint)f();
   const to=value('destination'),n=value('flight number'),g=value('gate');
   $('sum').textContent=n||to||g?[n||'Flight',to&&'to '+to,g&&'from gate '+g].filter(Boolean).join(' '):'Flight details';
-  const s=$('sky');$('wx').hidden=!wx;
-  if(wx){
-    const c=wx.code;s.dataset.w=c>=95?'storm':c>=71&&c<80||c>=85?'snow':c>=51?'rain':c>=3?'cloud':wx.day?'sun':'night';
-    $('wx').replaceChildren(el('b',{textContent:value('temperature')}),cap(value('weather'))+' in '+wx.options[wx.pick].split(',')[0],el('br'),'Local time '+value('local time'));
-  }else delete s.dataset.w;
+  $('wx').textContent=wx?cap(value('weather'))+', '+value('temperature')+', wind '+value('wind')+'. Local time '+value('local time')+'.':hint();
 }
 function fields(){
   const live=LIVE.filter(k=>used.has(k)),extra=[...used].filter(k=>!CORE.includes(k)&&!LIVE.includes(k)&&k!=='greeting'&&k!=='my name');
-  const had=document.activeElement?.id;
+  const had=document.activeElement?.id,WIDE=['from','destination','aircraft','captain'];
   const box=k=>{
-    const i=el('input',{id:'f-'+k,value:v[k]||'',maxLength:80,autocomplete:'off',placeholder:EG[k]?'e.g. '+EG[k]:''});
+    const i=el('input',{id:'f-'+k,maxLength:80,autocomplete:'off',placeholder:EG[k]||''});
+    if(k==='flight number'){ // always SPA and three digits
+      i.maxLength=3;i.inputMode='numeric';i.value=(v[k]||'').replace(/\D/g,'').slice(-3);
+      i.oninput=()=>{i.value=i.value.replace(/\D/g,'');v[k]=i.value&&'SPA'+i.value;save();refresh()};
+      i.onchange=()=>{if(i.value){i.value=i.value.padStart(3,'0');v[k]='SPA'+i.value;save();refresh()}};
+      return el('label',{},cap(k),el('span',{className:'fn'},'SPA',i));
+    }
+    i.value=v[k]||'';
     i.oninput=()=>{v[k]=i.value;if(k==='destination'){v['place pick']='0';wx=null;look(700)}save();refresh()};
-    return el('label',{className:k==='destination'||k==='from'?'two':''},cap(k),i);
+    return el('label',{className:WIDE.includes(k)?'two':''},cap(k),i);
   };
   $('fields').replaceChildren(...CORE.map(box),...extra.map(box),...(!wx&&wxState==='none'?live.map(box):[]));
-  if(wx&&wx.options.length>1){
-    const s=el('select',{id:'f-pick'},...wx.options.map((o,i)=>el('option',{value:i,textContent:o,selected:i===wx.pick})));
-    s.onchange=()=>{v['place pick']=s.value;save();look(0)};
-    $('fields').append(el('label',{className:'two'},'Weather for',s));
-  }
-  $('fields').append(el('p',{id:'hint',role:'status',textContent:hint()}));
+  $('wxrow').hidden=!needs();$('pick').hidden=!(wx&&wx.options.length>1);
+  if(wx)$('pick').replaceChildren(...wx.options.map((o,i)=>el('option',{value:i,textContent:o,selected:i===wx.pick})));
   if(had?.startsWith('f-')&&document.activeElement?.id!==had){const e=$(had);e?.focus();e?.setSelectionRange?.(e.value.length,e.value.length)}
 }
 
 /* ---- weather, only looked up when a script here uses it ---- */
 let wxState='',wxTimer,asked=0;
 const needs=()=>LIVE.some(k=>used.has(k));
-const hint=()=>!needs()?'':wxState==='busy'?'Getting the weather...':wxState==='none'?"Couldn't get weather for that destination. Type it in the boxes above.":wx?'':'Type a real city as the destination to fill in the weather.';
-function setHint(s){const flip=(s==='none')!==(wxState==='none');wxState=s;if(flip)fields();else if($('hint'))$('hint').textContent=hint()}
+const hint=()=>wxState==='busy'?'Getting the weather...':wxState==='none'?"Couldn't get weather for that destination. Type it in the boxes above.":wx?'':'Enter a real city as the destination.';
+function setHint(s){const flip=(s==='none')!==(wxState==='none');wxState=s;if(flip)fields();else if(!wx)$('wx').textContent=hint()}
 function look(wait){
   clearTimeout(wxTimer);const place=value('destination'),n=++asked;
   if(!needs()||place.length<2){wx=null;setHint('');return}
@@ -198,7 +160,7 @@ function card(s){
     const use=async r=>{if(await take(r.text)){r.done=true;flash(r.b);label()}};
     for(const l of lines){
       if(!l.trim()){a.append(el('div',{className:'gap'}));continue}
-      const p=el('p',{className:'txt'}),b=el('button',{textContent:'Copy'}),row=el('div',{className:'line'},p,b),r={row,b,text:l,done:false};
+      const p=el('p',{className:'txt'}),b=el('button',{textContent:'Copy',className:'plain'}),row=el('div',{className:'line'},p,b),r={row,b,text:l,done:false};
       b.onclick=()=>use(r);rows.push(r);paint.push(()=>draw(p,l));a.append(row);
     }
     step.onclick=()=>{const r=rows.find(r=>!r.done);if(r)use(r);else{rows.forEach(r=>r.done=false);label()}};
@@ -209,19 +171,13 @@ function card(s){
 
 /* ---- phases ---- */
 let now;const cards=new Map();
-const JET='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 12c0-.9-1.2-1.6-2.8-1.6h-5L9.600 2H7.400l2.700 8.400H5.200L3.300 8H1.600l1 4-1 4h1.700l1.900-2.400h4.900L7.400 22h2.200l5.600-8.400h5c1.600 0 2.800-.7 2.800-1.600z"/></svg>';
 function path(){
-  const n=phases.length,t=$('track');$('path').hidden=n<2;if(n<2)return;
-  const w=Math.max($('path').clientWidth,n*116),lift=id==='flight'||id==='cabin'?38:0,y=x=>lift?64-Math.sin(Math.PI*x)*lift:34;
-  t.style.width=w+'px';const px=i=>(i+.5)*w/n,frac=i=>n>1?i/(n-1):0;
-  let d='';for(let k=0;k<=40;k++){const f=k/40;d+=(k?'L':'M')+(px(0)+f*(px(n-1)-px(0))).toFixed(1)+' '+y(f).toFixed(1)}
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);svg.append(p);
-  t.querySelectorAll('button,svg:not(#jet svg)').forEach(e=>e.remove());t.prepend(svg);
-  phases.forEach((ph,i)=>{const b=el('button',{textContent:ph.name,className:scripts.some(s=>s.phase===ph.id)?'has':''});b.style.left=px(i)+'px';b.style.top=y(frac(i))+'px';b.setAttribute('aria-pressed',ph.id===now);b.onclick=()=>{go(ph.id);t.querySelectorAll('button')[i].focus()};t.append(b)});
-  let j=$('jet');if(!j){j=el('div',{id:'jet'});j.innerHTML=JET;t.append(j)}
-  const i=phases.findIndex(p=>p.id===now);j.hidden=i<0;
-  if(i>=0){j.style.left=px(i)+'px';j.style.top=y(frac(i))+'px';j.firstChild.style.transform='rotate('+(lift?-Math.cos(Math.PI*frac(i))*24:0)+'deg)';
-    $('path').scrollTo({left:px(i)-$('path').clientWidth/2})}
+  $('path').hidden=phases.length<2;
+  $('path').replaceChildren(...phases.map(p=>{
+    const n=scripts.filter(s=>s.phase===p.id).length,b=el('button',{value:p.id,className:n?'':'none'},p.name,el('span',{textContent:n}));
+    b.setAttribute('aria-pressed',p.id===now);b.onclick=()=>{go(p.id);$('path').querySelector('[aria-pressed=true]').focus()};return b;
+  }));
+  const b=$('path').querySelector('[aria-pressed=true]');if(b)$('path').scrollLeft=b.offsetLeft-$('path').offsetLeft-60;
 }
 function go(phase){now=phase;$('find').value='';history.replaceState(null,'','#phase-'+phase);path();list()}
 function list(){
@@ -235,23 +191,8 @@ function list(){
 $('next').onclick=()=>{go(phases[phases.findIndex(p=>p.id===now)+1].id);$('ptitle').scrollIntoView({block:'center'})};
 $('find').oninput=list;
 
-/* ---- sharing ---- */
-let offered,skip=0;
-const same=x=>[...new Set([...Object.keys(x),...Object.keys(v)])].every(k=>k==='place pick'||(x[k]||'').trim()===(v[k]||'').trim());
-async function check(){
-  if(document.hidden)return;
-  try{const {shared:s}=await get('/api/flight');
-    offered=s;const show=s&&s.by!==me.name&&s.at!==skip&&!same(s.values);$('offer').hidden=!show;
-    if(show){$('otext').textContent=s.by+' shared '+(s.values['flight number']||'a flight')+(s.values.destination?' to '+cap(s.values.destination):'')+'.';if(!$('pass').open)toast($('otext').textContent+' Open the flight details to use it.')}
-  }catch{}
-}
-$('use').onclick=()=>{v={...offered.values};wx=null;save();$('offer').hidden=true;fields();refresh();look(0);toast('Flight details filled in')};
-$('nah').onclick=()=>{skip=offered.at;$('offer').hidden=true};
-$('share').onclick=async()=>{
-  const values=Object.fromEntries(Object.entries(v).filter(([,x])=>x.trim()));
-  if(!Object.keys(values).some(k=>k!=='place pick'))return toast('Fill in the flight details first.');
-  try{await get('/api/flight',{values});toast('Shared. The rest of the crew can use it now.')}catch(e){toast(e.message)}
-};
+$('pick').onchange=()=>{v['place pick']=$('pick').value;save();look(0)};
+$('out').onclick=async()=>{try{await get('/api/logout',{});location.replace('/')}catch{toast("Can't reach the server, so you're still signed in.")}};
 $('reset').onclick=()=>{const b=$('reset');if(b.textContent==='New flight'){b.textContent='Clear everything?';return}b.textContent='New flight';v={};wx=null;wxState='';save();fields();refresh();look(0);$('f-flight number').focus()};
 $('reset').onblur=()=>$('reset').textContent='New flight';
 $('pass').ontoggle=()=>$('tog').textContent=$('pass').open?'Hide':'Edit';
@@ -259,17 +200,18 @@ $('pass').ontoggle=()=>$('tog').textContent=$('pass').open?'Hide':'Edit';
 Promise.all([get('/api/me'),get('/api/scripts/'+id)]).then(([m,d])=>{
   me=m;({scripts,phases}=d);KEY='spa-flight-'+me.name.toLowerCase();
   try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in o)if(typeof o[k]==='string')v[k]=o[k]}catch{}
+  if(v['flight number'])v['flight number']=v['flight number'].replace(/\D/g,'')&&'SPA'+v['flight number'].replace(/\D/g,'').slice(-3).padStart(3,'0');
+  for(const a of document.querySelectorAll('.adm'))a.hidden=me.role!=='admin';
   const name=me.sections.find(s=>s.id===id).name;
-  document.body.className=id;$('name').textContent=name;document.title=name+' - SPA Script Portal';
+  $('name').textContent=name;document.title=name+' - SPA Script Portal';
   if(phases.length&&scripts.some(s=>s.phase===null))phases.push({id:null,name:'Other'});
   for(const s of scripts){for(const w of s.text.matchAll(WORD))used.add(w[1].toLowerCase());cards.set(s.id,card(s))}
   $('credit').hidden=!needs();$('find').hidden=scripts.length<4;
   $('pass').open=!(v['flight number']&&v.destination);
   const want=phases.find(p=>'#phase-'+p.id===location.hash);
   now=(want||phases.find(p=>scripts.some(s=>s.phase===p.id))||phases[0]||{}).id;
-  fields();refresh();path();list();look(0);check();
-  new ResizeObserver(path).observe($('path').parentElement);
-  setInterval(check,30000);setInterval(refresh,30000);setInterval(()=>wx&&!document.hidden&&look(0),600000);
+  fields();refresh();path();list();look(0);
+  setInterval(refresh,30000);setInterval(()=>wx&&!document.hidden&&look(0),600000);
 }).catch(e=>{if(e.status===403)location.replace('/home');console.error(e);$('note').textContent="Can't load the scripts. Refresh the page to try again."});
 }
 </script>

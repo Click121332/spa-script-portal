@@ -2,71 +2,39 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>SPA admin portal</title>
+<title>Staff - SPA Script Portal</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/style.css">
 <style>
-:root{color-scheme:dark;--ink:#eef5ff;--soft:#a9bfe2;--line:#2c4a83;--cyan:#5cc8e6;--bad:#ffa28f}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:linear-gradient(#0b3a92,#071a3d 420px) #071a3d;color:var(--ink);font:16px/1.5 Outfit,"Trebuchet MS",sans-serif}
-.wrap{max-width:1080px;margin:auto;padding:22px clamp(14px,4vw,36px) 60px}
-.top{display:flex;align-items:center;gap:12px;font-size:21px}.top svg{width:50px;fill:#fff}.top button{margin-left:auto}
-h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:600;margin:42px 0 6px}
-p{margin:0}.soft{color:var(--soft)}
-button,input,select{font:inherit;color:var(--ink);min-height:44px;border-radius:9px}
-button{border:1.5px solid var(--line);background:none;padding:0 14px;cursor:pointer;font-weight:500}
-button:hover{border-color:var(--cyan)}
-.go{background:var(--cyan);border-color:var(--cyan);color:#06193a;font-weight:600}
-input,select{width:100%;padding:0 12px;background:#0d2756;border:1.5px solid #5d7bb0}
-:focus-visible{outline:3px solid #fff;outline-offset:2px}
-label{display:grid;gap:5px;font-weight:500}
-#add{display:grid;grid-template-columns:1fr 1.4fr .7fr auto;gap:12px;align-items:end;margin:28px 0 8px}
+#add{display:grid;grid-template-columns:1fr 1.4fr .7fr auto;gap:12px;align-items:end;margin:18px 0 8px;padding:16px;border:1px solid var(--line);background:var(--shade)}
 .pw{display:flex;gap:6px}.pw button{flex:none}
-.msg{min-height:26px;color:var(--cyan)}.msg.bad{color:var(--bad)}
-#board{list-style:none;margin:12px 0 0;padding:8px 18px;background:#050d20;border-radius:14px;box-shadow:0 20px 50px #0006}
-#board li{display:grid;grid-template-columns:minmax(0,1fr) 165px 390px;gap:8px 18px;align-items:center;padding:14px 0}
-#board li+li{border-top:1px solid #17294f}
-.flaps{display:flex;gap:2px;perspective:300px}
-.flaps i{flex:0 1 25px;height:36px;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:clamp(12px,2.6vw,20px);border-radius:4px;background:linear-gradient(#1b2f5c 49%,#050d20 49% 51%,#14254b 51%);animation:flap .38s backwards}
-@keyframes flap{from{transform:rotateX(-90deg);opacity:0}}
-.off .flaps{opacity:.45}
-.state b{font-weight:600;color:#7fe3b5}.off .state b{color:var(--bad)}.state{font-size:14px;color:var(--soft);line-height:1.35}.state b{display:block;font-size:16px}
-.acts{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px}.acts button{font-size:14px;padding:0 11px}
-.quals{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--soft)}
-.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 11px;border:1.5px solid var(--line);border-radius:22px;font-size:14px;font-weight:500;color:var(--soft);cursor:pointer}
-.chip input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--cyan)}
-.chip:has(:checked){background:#14406f;border-color:var(--cyan);color:#fff}.chip:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}.chip input:focus-visible{outline:0}
-#add fieldset{grid-column:1/-1;border:0;margin:0;padding:0}#add legend{padding:0 0 5px;font-weight:500}
-.nav{margin-left:auto;color:var(--ink);font-size:16px;font-weight:500;padding:10px 6px}.nav.b{margin-left:0}@media(max-width:480px){.top{flex-wrap:wrap}}.top .nav+button{margin-left:0;font-size:16px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-dialog{width:min(420px,calc(100vw - 28px));border:0;border-radius:16px;padding:24px;background:#12305f;color:var(--ink)}
-dialog::backdrop{background:#030a1acc}dialog h2{margin:0 0 6px;font-size:24px;line-height:1.15}dialog form{display:grid;gap:14px}
-.end{display:flex;justify-content:flex-end;gap:8px}
-@media(max-width:940px){.acts{justify-content:flex-start}#add{grid-template-columns:1fr}#board li{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-[hidden]{display:none!important}
+#add fieldset{grid-column:1/-1;border:0;margin:0;padding:0}#add legend{padding:0;font-size:15px}
+.quals{display:flex;flex-wrap:wrap;gap:0 20px;color:var(--soft)}.chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--ink);cursor:pointer}.chip input{width:17px;height:17px;min-height:0;margin:0;accent-color:#1565c0}
+#board{border-top:2px solid var(--ink)}#board li{display:grid;grid-template-columns:minmax(0,1fr) 190px 400px;gap:0 18px;align-items:center;padding:10px 0 4px;border-bottom:1px solid var(--line)}
+#board h3{font-size:17px}.state{font-size:14px;color:var(--soft)}.off .state{color:var(--bad)}.off h3{color:var(--soft)}.acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 6px}#board .quals{grid-column:1/-1;min-height:34px;align-items:center;font-size:15px}
+@media(max-width:940px){#add,#board li{grid-template-columns:1fr}.acts{justify-content:flex-start;margin-left:-6px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="top"><svg viewBox="40 36 672 412" aria-hidden="true"><path d="M45 428C150 372 210 350 272 300C342 244 390 150 403 42C414 95 417 160 408 212C392 258 330 312 240 355C190 379 135 400 98 412C78 419 60 426 45 428z"/><path d="M112 415C285 378 425 300 632 64C602 140 557 235 490 305C424 374 330 405 230 416C185 421 135 421 112 415z"/><path d="M45 428C75 422 95 424 125 424C300 425 400 375 480 325C560 275 610 266 706 250C642 280 620 315 560 360C490 410 400 440 300 441C220 443 120 438 45 428z"/></svg><span><b>south</b>pacific</span><a class="nav" href="/scripts">Scripts</a><a class="nav b" href="/home">Sections</a><button id="out">Sign out</button></div>
-<h1>Crew manifest</h1>
-<p class="soft">Everyone cleared on this board can sign in. Staff can only open the sections you tick.</p>
+<div class="top"><div class="in"><div class="logo"><svg viewBox="40 36 672 412" aria-hidden="true"><path d="M45 428C150 372 210 350 272 300C342 244 390 150 403 42C414 95 417 160 408 212C392 258 330 312 240 355C190 379 135 400 98 412C78 419 60 426 45 428z"/><path d="M112 415C285 378 425 300 632 64C602 140 557 235 490 305C424 374 330 405 230 416C185 421 135 421 112 415z"/><path d="M45 428C75 422 95 424 125 424C300 425 400 375 480 325C560 275 610 266 706 250C642 280 620 315 560 360C490 410 400 440 300 441C220 443 120 438 45 428z"/></svg><span><b>south</b>pacific</span></div><a href="/home">Sections</a><a href="/scripts" class="adm">Scripts</a><a href="/admin" class="adm" aria-current="page">Staff</a><button id="out">Sign out</button></div></div>
+<main class="in page">
+<h1>Staff</h1>
+<p class="soft">Staff can only open the sections ticked for them.</p>
 <form id="add" autocomplete="off">
 <label>Username<input id="name" maxlength="20" autocapitalize="none" spellcheck="false" autocomplete="off" required></label>
 <label for="pass">Password<span class="pw"><input id="pass" minlength="4" maxlength="128" autocapitalize="none" spellcheck="false" autocomplete="off" required><button type="button" data-make="pass">Make one</button></span></label>
 <label>Role<select id="role"><option value="staff">Staff</option><option value="admin">Admin</option></select></label>
-<button class="go">Add to crew</button>
+<button class="go">Add staff</button>
 <fieldset id="qf"><legend>Qualified for</legend><div class="quals" id="nq"></div></fieldset>
 </form>
 <p class="msg" id="msg" role="status"></p>
 <ul id="board"></ul>
-</div>
+</main>
 <dialog id="dlg" aria-labelledby="dt"><form id="df">
 <div><h2 id="dt"></h2><p class="soft" id="dp"></p></div>
 <label id="dl" for="np">New password<span class="pw"><input id="np" maxlength="128" autocapitalize="none" spellcheck="false" autocomplete="off"><button type="button" data-make="np">Make one</button></span></label>
 <p class="msg bad" id="dm" role="alert" hidden></p>
-<div class="end"><button type="button" id="no">Cancel</button><button class="go" id="yes"></button></div>
+<div class="row"><button type="button" id="no">Cancel</button><button class="go" id="yes"></button></div>
 </form></dialog>
 <script>
 {
@@ -82,20 +50,18 @@ async function call(url,body){
 }
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').classList.toggle('bad',!!bad)};
 const seen=t=>t?'Last in '+new Date(t*1000).toLocaleDateString(undefined,{month:'short',day:'numeric'})+', '+new Date(t*1000).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'Never signed in';
-let flipped=new Set(),job;
+let job;
 const chip=(text,p)=>el('label',{className:'chip'},el('input',{type:'checkbox',...p}),text);
 async function load(){
   const {me,users,sections}=await call('/api/users'),focus=document.activeElement?.ariaLabel;
   if(!$('nq').children.length)$('nq').append(...Object.entries(sections).map(([k,v])=>chip(v,{value:k})));
-  $('board').replaceChildren(...users.map((u,row)=>{
-    const fresh=!flipped.has(u.id);flipped.add(u.id);
-    const flaps=el('div',{className:'flaps',ariaHidden:'true'},...[...u.name].map((c,i)=>{const f=el('i',{textContent:c});f.style.animation=fresh?'':'none';f.style.animationDelay=Math.min(row,8)*90+i*35+'ms';return f}));
-    const act=(t,f)=>{const b=el('button',{textContent:t,onclick:f});b.setAttribute('aria-label',t+' '+u.name);return b};
+  $('board').replaceChildren(...users.map(u=>{
+    const act=(t,f)=>{const b=el('button',{textContent:t,onclick:f,className:'plain'+(t==='Remove'?' del':'')});b.setAttribute('aria-label',t+' '+u.name);return b};
     const change=(c,done)=>async()=>{try{await call('/api/users/change',{id:u.id,...c});await load();say(done)}catch(e){say(e.message,1)}};
     const acts=el('div',{className:'acts'},act('New password',()=>ask(u,'password')));
     if(u.id!==me)acts.append(
       act(u.role==='admin'?'Make staff':'Make admin',change({role:u.role==='admin'?'staff':'admin'},u.name+(u.role==='admin'?' is now staff.':' is now an admin.'))),
-      act(u.active?'Ground':'Clear to fly',change({active:!u.active},u.name+(u.active?" is grounded and can't sign in.":' can sign in again.'))),
+      act(u.active?'Suspend':'Unsuspend',change({active:!u.active},u.name+(u.active?" is suspended and can't sign in.":' can sign in again.'))),
       act('Remove',()=>ask(u,'remove')));
     const quals=el('div',{className:'quals'});
     if(u.role==='admin')quals.append('Admins can open every section.');
@@ -107,8 +73,8 @@ async function load(){
       }});quals.append(c);
     }
     return el('li',{className:u.active?'':'off'},
-      el('div',{},el('span',{className:'sr',textContent:u.name}),flaps),
-      el('div',{className:'state'},el('b',{textContent:u.active?'Cleared':'Grounded'}),(u.role==='admin'?'Admin':'Staff')+(u.id===me?' (you)':''),el('br'),seen(u.last_seen)),acts,quals);
+      el('h3',{textContent:u.name}),
+      el('div',{className:'state'},(u.role==='admin'?'Admin':'Staff')+(u.id===me?' (you)':''),el('br'),u.active?seen(u.last_seen):'Suspended'),acts,quals);
   }));
   if(focus)[...$('board').querySelectorAll('[aria-label]')].find(e=>e.ariaLabel===focus)?.focus();
 }
@@ -126,7 +92,7 @@ $('df').onsubmit=async e=>{e.preventDefault();const {u,kind}=job;
   }catch(x){$('dm').textContent=x.message;$('dm').hidden=false}
 };
 $('add').onsubmit=async e=>{e.preventDefault();const name=$('name').value.trim();
-  try{await call('/api/users/add',{name,password:$('pass').value,role:$('role').value,quals:[...document.querySelectorAll('#nq :checked')].map(c=>c.value)});e.target.reset();$('qf').hidden=false;await load();say(name+' is on the crew.');$('name').focus()}catch(x){say(x.message,1)}
+  try{await call('/api/users/add',{name,password:$('pass').value,role:$('role').value,quals:[...document.querySelectorAll('#nq :checked')].map(c=>c.value)});e.target.reset();$('qf').hidden=false;await load();say(name+' was added.');$('name').focus()}catch(x){say(x.message,1)}
 };
 for(const b of document.querySelectorAll('[data-make]'))b.onclick=()=>{
   const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',out=[];
