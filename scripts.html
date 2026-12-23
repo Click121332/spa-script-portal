@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SPA admin scripts</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#eef5ff;--soft:#a9bfe2;--line:#2c4a83;--cyan:#5cc8e6;--bad:#ffa28f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:linear-gradient(#0b3a92,#071a3d 420px) #071a3d;color:var(--ink);font:16px/1.5 Outfit,"Trebuchet MS",sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:22px clamp(14px,4vw,36px) 60px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:21px}.top svg{width:50px;fill:#fff}
+.top a{color:var(--ink);font-size:16px;font-weight:500;padding:10px 6px}.top span+a{margin-left:auto}.top button{font-size:16px}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:600;margin:42px 0 6px}h2{font-size:24px;line-height:1.2;margin:0;font-weight:600}h3{font-size:18px;margin:0;font-weight:600;overflow-wrap:anywhere}
+p{margin:0}.soft{color:var(--soft)}
+button,input,select,textarea{font:inherit;color:var(--ink);min-height:44px;border-radius:9px}
+button{border:1.5px solid var(--line);background:none;padding:0 14px;cursor:pointer;font-weight:500}button:hover{border-color:var(--cyan)}
+.go{background:var(--cyan);border-color:var(--cyan);color:#06193a;font-weight:600}
+input,select,textarea{width:100%;padding:0 12px;background:#0d2756;border:1.5px solid #5d7bb0}
+textarea{min-height:300px;padding:12px;resize:vertical;line-height:1.55}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+label{display:grid;gap:5px;font-weight:500}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,48px);margin-top:28px;align-items:start}
+form{display:grid;gap:14px}.row{display:flex;flex-wrap:wrap;gap:8px}
+.msg{min-height:26px;color:var(--cyan)}.msg.bad{color:var(--bad)}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}#tabs button{padding:8px 4px;line-height:1.2;font-size:15px}
+#tabs [aria-pressed=true]{background:#fff;color:#0a2458;border-color:#fff}
+#list{list-style:none;margin:0;padding:4px 18px;background:#050d20;border-radius:14px}
+#list li{padding:16px 0;display:grid;gap:8px}#list li+li{border-top:1px solid #17294f}
+#list p{color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#list button{font-size:14px;padding:0 12px}.none{color:var(--soft)}
+@media(max-width:820px){.cols{grid-template-columns:1fr}}@media(max-width:480px){#tabs{grid-template-columns:1fr 1fr}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><svg viewBox="40 36 672 412" aria-hidden="true"><path d="M45 428C150 372 210 350 272 300C342 244 390 150 403 42C414 95 417 160 408 212C392 258 330 312 240 355C190 379 135 400 98 412C78 419 60 426 45 428z"/><path d="M112 415C285 378 425 300 632 64C602 140 557 235 490 305C424 374 330 405 230 416C185 421 135 421 112 415z"/><path d="M45 428C75 422 95 424 125 424C300 425 400 375 480 325C560 275 610 266 706 250C642 280 620 315 560 360C490 410 400 440 300 441C220 443 120 438 45 428z"/></svg><span><b>south</b>pacific</span><a href="/admin">Crew</a><a href="/home">Sections</a><button id="out">Sign out</button></div>
+<h1>Scripts</h1>
+<p class="soft">What you save here shows up in that section, ready for qualified staff to copy.</p>
+<div class="cols">
+<form id="f">
+<h2 id="ft">New script</h2>
+<label>Section<select id="section"></select></label>
+<label>Title<input id="title" maxlength="80" autocomplete="off" required></label>
+<label>Script<textarea id="text" maxlength="20000" required aria-describedby="tip"></textarea></label>
+<p class="soft" id="tip">Put each message on its own line. Staff can copy one line or the whole script.</p>
+<div class="row"><button class="go" id="save">Add script</button><button type="button" id="clear">Clear</button></div>
+<p class="msg" id="msg" role="status"></p>
+</form>
+<div><div id="tabs" role="group" aria-label="Show scripts for"></div><ul id="list"></ul></div>
+</div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').classList.toggle('bad',!!bad)};
+async function call(url,body){
+  let r,d;
+  try{r=await fetch(url,body?{method:'POST',headers:{'X-Portal':'1','Content-Type':'application/json'},body:JSON.stringify(body)}:{});d=await r.json()}
+  catch{throw Error("Can't reach the server. Is it still running?")}
+  // Stay on the page, so a half-written script is never lost.
+  if(r.status===401)throw Error('Your sign-in ended. Sign in again in another tab, then come back and save.');
+  if(!r.ok)throw Error(d.error);
+  return d;
+}
+let sections=[],now,editing=null,clean='';
+const typed=()=>$('title').value+'\n'+$('text').value,dirty=()=>typed()!==clean;
+function fill(s){
+  editing=s?s.id:null;$('title').value=s?s.title:'';$('text').value=s?s.text:'';if(s)$('section').value=s.section;
+  $('ft').textContent=s?'Edit script':'New script';$('save').textContent=s?'Save changes':'Add script';$('clear').textContent=s?'Cancel':'Clear';clean=typed();
+}
+async function show(id){
+  const {scripts}=await call('/api/scripts/'+id);
+  now=id;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.value===id);
+  const name=sections.find(s=>s.id===id).name;
+  $('list').replaceChildren(...scripts.map((s,i)=>{
+    const act=(t,f)=>{const b=el('button',{textContent:t,type:'button'});b.onclick=()=>f(b);b.setAttribute('aria-label',t+': '+s.title);return b};
+    const row=el('div',{className:'row'},act('Edit',()=>{
+      if(dirty())return say("Save or clear the script you're writing first.",1);
+      fill(s);say('');$('title').focus();
+    }));
+    if(i)row.append(act('Move up',async()=>{try{await call('/api/scripts/move',{id:s.id});await show(id)}catch(e){say(e.message,1)}}));
+    const del=act('Delete',async b=>{
+      if(b.textContent==='Delete'){b.textContent='Delete for good?';b.ariaLabel='Delete for good: '+s.title;return}
+      try{await call('/api/scripts/remove',{id:s.id});if(editing===s.id)editing=null,$('ft').textContent='New script',$('save').textContent='Add script';await show(id);say(s.title+' was deleted.')}catch(e){say(e.message,1)}
+    });
+    del.onblur=()=>{del.textContent='Delete';del.ariaLabel='Delete: '+s.title};row.append(del);
+    return el('li',{},el('h3',{textContent:s.title}),el('p',{textContent:s.text}),row);
+  }));
+  if(!scripts.length)$('list').append(el('li',{className:'none',textContent:'No scripts for '+name+' yet.'}));
+}
+$('f').onsubmit=async e=>{e.preventDefault();
+  const section=$('section').value,title=$('title').value.trim(),was=editing;$('save').disabled=true;
+  try{await call('/api/scripts/save',{...(was?{id:was}:{}),section,title,text:$('text').value});fill();$('section').value=section;say(title+(was?' was saved.':' was added.'));await show(section)}
+  catch(x){say(x.message,1)}
+  $('save').disabled=false;
+};
+$('clear').onclick=()=>{fill();say('')};
+$('out').onclick=async()=>{
+  if(dirty())return say("Save or clear the script you're writing first.",1);
+  try{await call('/api/logout',{});location.replace('/')}catch(x){say(x.message,1)}
+};
+addEventListener('beforeunload',e=>{if(dirty())e.preventDefault()});
+fill();
+call('/api/me').then(d=>{
+  sections=d.sections;
+  $('section').append(...sections.map(s=>el('option',{value:s.id,textContent:s.name})));
+  $('tabs').append(...sections.map(s=>el('button',{type:'button',value:s.id,textContent:s.name,onclick:()=>show(s.id).then(()=>{if(!dirty()&&!editing)$('section').value=s.id}).catch(e=>say(e.message,1))})));
+  return show(sections[0].id);
+}).catch(e=>say(e.message,1));
+}
+</script>
+</body>
+</html>

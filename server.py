@@ -47,6 +47,9 @@ def open_db():
       CREATE TABLE IF NOT EXISTS sessions(
         token TEXT PRIMARY KEY, expires INTEGER NOT NULL,
         user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE);
+      CREATE TABLE IF NOT EXISTS scripts(
+        id INTEGER PRIMARY KEY, section TEXT NOT NULL, title TEXT NOT NULL,
+        text TEXT NOT NULL, position INTEGER NOT NULL);
     """)
     # Older copies of the database don't have this column yet.
     if "quals" not in [c["name"] for c in con.execute("PRAGMA table_info(users)")]:
@@ -148,13 +151,22 @@ class Portal(BaseHTTPRequestHandler):
                 rows = DB.execute("SELECT id,name,role,active,last_seen,quals FROM users ORDER BY role,name").fetchall()
             return self.json({"me": me["id"], "sections": SECTIONS,
                               "users": [{**dict(r), "quals": sections_for(r)} for r in rows]})
+        if path.startswith("/api/scripts/") and path[13:] in SECTIONS:
+            if not me:
+                return self.json({"error": "Your sign-in ended. Sign in again."}, 401)
+            if path[13:] not in sections_for(me):
+                return self.json({"error": "You aren't qualified for this section."}, 403)
+            with LOCK:
+                rows = DB.execute("SELECT id,section,title,text FROM scripts WHERE section=? ORDER BY position,id",
+                                  (path[13:],)).fetchall()
+            return self.json({"scripts": [dict(r) for r in rows]})
         # Only the pages named here are ever served, so data/ can't be reached.
         if path in ("/", "/index.html"):
             return self.reply(303, Location=home) if me else self.page("index.html")
-        if path in ("/home", "/admin"):
+        if path in ("/home", "/admin", "/scripts"):
             if not me:
                 return self.reply(303, Location="/")
-            if path == "/admin" and me["role"] != "admin":
+            if path != "/home" and me["role"] != "admin":
                 return self.reply(303, Location="/home")
             return self.page(path[1:] + ".html")
         if path.startswith("/section/") and path[9:] in SECTIONS:
@@ -176,7 +188,7 @@ class Portal(BaseHTTPRequestHandler):
                 raise Oops(403, "That request did not come from the portal.")
             try:
                 size = int(self.headers.get("Content-Length") or 0)
-                if not 0 <= size <= 10000:
+                if not 0 <= size <= 150000:
                     raise ValueError
                 body = json.loads(self.rfile.read(size) or b"{}")
                 if not isinstance(body, dict):
@@ -184,7 +196,9 @@ class Portal(BaseHTTPRequestHandler):
             except ValueError:
                 raise Oops(400, "That request could not be read.")
             action = {"/api/login": self.login, "/api/logout": self.logout, "/api/users/add": self.add,
-                      "/api/users/change": self.change, "/api/users/remove": self.remove}.get(self.path)
+                      "/api/users/change": self.change, "/api/users/remove": self.remove,
+                      "/api/scripts/save": self.save_script, "/api/scripts/move": self.move_script,
+                      "/api/scripts/remove": self.remove_script}.get(self.path)
             if not action:
                 raise Oops(404, "Not found.")
             action(body)
@@ -286,6 +300,53 @@ class Portal(BaseHTTPRequestHandler):
             if user["id"] == me["id"]:
                 raise Oops(400, "You can't remove yourself.")
             DB.execute("DELETE FROM users WHERE id=?", (user["id"],))
+        self.json({"ok": True})
+
+    # ---- scripts ----
+    def script(self, b):
+        row = DB.execute("SELECT * FROM scripts WHERE id=?", (b.get("id"),)).fetchone() if type(b.get("id")) is int else None
+        if not row:
+            raise Oops(404, "That script is no longer there.")
+        return row
+
+    def save_script(self, b):
+        self.admin()
+        section, title, text = b.get("section"), b.get("title"), b.get("text")
+        if section not in list(SECTIONS):
+            raise Oops(400, "Pick a section from the list.")
+        if not isinstance(title, str) or not 1 <= len(title.strip()) <= 80:
+            raise Oops(400, "Give the script a title of up to 80 characters.")
+        if not isinstance(text, str) or not text.strip() or len(text) > 20000:
+            raise Oops(400, "Write the script. It can be up to 20,000 characters.")
+        with LOCK:
+            old = self.script(b) if "id" in b else None
+            if old and old["section"] == section:
+                position = old["position"]
+            else:
+                position = DB.execute("SELECT COALESCE(MAX(position),0)+1 FROM scripts WHERE section=?", (section,)).fetchone()[0]
+            if old:
+                DB.execute("UPDATE scripts SET section=?,title=?,text=?,position=? WHERE id=?",
+                           (section, title.strip(), text, position, old["id"]))
+            else:
+                DB.execute("INSERT INTO scripts(section,title,text,position) VALUES(?,?,?,?)",
+                           (section, title.strip(), text, position))
+        self.json({"ok": True})
+
+    def move_script(self, b):
+        self.admin()
+        with LOCK:
+            row = self.script(b)
+            above = DB.execute("SELECT * FROM scripts WHERE section=? AND position<? ORDER BY position DESC LIMIT 1",
+                               (row["section"], row["position"])).fetchone()
+            if above:
+                DB.execute("UPDATE scripts SET position=? WHERE id=?", (above["position"], row["id"]))
+                DB.execute("UPDATE scripts SET position=? WHERE id=?", (row["position"], above["id"]))
+        self.json({"ok": True})
+
+    def remove_script(self, b):
+        self.admin()
+        with LOCK:
+            DB.execute("DELETE FROM scripts WHERE id=?", (self.script(b)["id"],))
         self.json({"ok": True})
 
 

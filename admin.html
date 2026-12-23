@@ -37,7 +37,7 @@ label{display:grid;gap:5px;font-weight:500}
 .chip input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--cyan)}
 .chip:has(:checked){background:#14406f;border-color:var(--cyan);color:#fff}.chip:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}.chip input:focus-visible{outline:0}
 #add fieldset{grid-column:1/-1;border:0;margin:0;padding:0}#add legend{padding:0 0 5px;font-weight:500}
-.nav{margin-left:auto;color:var(--ink);font-size:16px;font-weight:500;padding:10px 6px}.top .nav+button{margin-left:0;font-size:16px}
+.nav{margin-left:auto;color:var(--ink);font-size:16px;font-weight:500;padding:10px 6px}.nav.b{margin-left:0}@media(max-width:480px){.top{flex-wrap:wrap}}.top .nav+button{margin-left:0;font-size:16px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 dialog{width:min(420px,calc(100vw - 28px));border:0;border-radius:16px;padding:24px;background:#12305f;color:var(--ink)}
 dialog::backdrop{background:#030a1acc}dialog h2{margin:0 0 6px;font-size:24px;line-height:1.15}dialog form{display:grid;gap:14px}
@@ -49,7 +49,7 @@ dialog::backdrop{background:#030a1acc}dialog h2{margin:0 0 6px;font-size:24px;li
 </head>
 <body>
 <div class="wrap">
-<div class="top"><svg viewBox="40 36 672 412" aria-hidden="true"><path d="M45 428C150 372 210 350 272 300C342 244 390 150 403 42C414 95 417 160 408 212C392 258 330 312 240 355C190 379 135 400 98 412C78 419 60 426 45 428z"/><path d="M112 415C285 378 425 300 632 64C602 140 557 235 490 305C424 374 330 405 230 416C185 421 135 421 112 415z"/><path d="M45 428C75 422 95 424 125 424C300 425 400 375 480 325C560 275 610 266 706 250C642 280 620 315 560 360C490 410 400 440 300 441C220 443 120 438 45 428z"/></svg><span><b>south</b>pacific</span><a class="nav" href="/home">Sections</a><button id="out">Sign out</button></div>
+<div class="top"><svg viewBox="40 36 672 412" aria-hidden="true"><path d="M45 428C150 372 210 350 272 300C342 244 390 150 403 42C414 95 417 160 408 212C392 258 330 312 240 355C190 379 135 400 98 412C78 419 60 426 45 428z"/><path d="M112 415C285 378 425 300 632 64C602 140 557 235 490 305C424 374 330 405 230 416C185 421 135 421 112 415z"/><path d="M45 428C75 422 95 424 125 424C300 425 400 375 480 325C560 275 610 266 706 250C642 280 620 315 560 360C490 410 400 440 300 441C220 443 120 438 45 428z"/></svg><span><b>south</b>pacific</span><a class="nav" href="/scripts">Scripts</a><a class="nav b" href="/home">Sections</a><button id="out">Sign out</button></div>
 <h1>Crew manifest</h1>
 <p class="soft">Everyone cleared on this board can sign in. Staff can only open the sections you tick.</p>
 <form id="add" autocomplete="off">

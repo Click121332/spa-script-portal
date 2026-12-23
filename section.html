@@ -6,23 +6,74 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark}
-body{margin:0;min-height:100vh;background:light-dark(#fff,#071a3d);color:light-dark(#0a2458,#eef5ff);font:16px/1.5 Outfit,"Trebuchet MS",sans-serif}
-header{display:flex;align-items:center;gap:14px;padding:12px 18px}
-a{color:light-dark(#1250ab,#5cc8e6);font-weight:500;padding:10px 0}h1{font-size:20px;font-weight:600;margin:0}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071a3d);--ink:light-dark(#0a2458,#eef5ff);--soft:light-dark(#48597c,#a9bfe2);--line:light-dark(#c5d3e8,#2c4a83);--btn:light-dark(#1250ab,#5cc8e6);--on:light-dark(#fff,#06193a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 Outfit,"Trebuchet MS",sans-serif}
+header{background:#0b3a92;color:#fff;padding:18px clamp(16px,5vw,60px) 30px}
+.flight header{background:#0b3a92}.cabin header{background:#5fd0e4;color:#06193a}.security header{background:#1565c0}.ground header{background:#ffd166;color:#2b1d00}
+header a{color:inherit;font-weight:500;display:inline-block;padding:10px 0}h1{font-size:clamp(36px,7vw,64px);line-height:1.05;font-weight:600;margin:14px 0 0}
+main{max-width:900px;padding:26px clamp(16px,5vw,60px) 70px}
+#find{width:100%;height:50px;padding:0 14px;font:inherit;color:var(--ink);background:none;border:1.5px solid #8292b1;border-radius:10px}
+article{padding:26px 0}article+article{border-top:1.5px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:10px}h2{flex:1 1 200px;font-size:25px;line-height:1.2;font-weight:600;margin:0;overflow-wrap:anywhere}
+button{font:500 15px Outfit,"Trebuchet MS",sans-serif;min-height:44px;padding:0 14px;border-radius:9px;border:1.5px solid var(--line);color:var(--btn);background:none;cursor:pointer}
+button:hover{border-color:var(--btn)}.all{background:var(--btn);border-color:var(--btn);color:var(--on);font-weight:600}
+button.did{background:#0b7a55;border-color:#0b7a55;color:#fff}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:14px;align-items:center;padding:4px 0}.line button{padding:0}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.gap{height:14px}
 :focus-visible{outline:3px solid #2a9bd3;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header><a href="/home">All sections</a><h1 id="name"></h1></header>
-<!-- Blank for now. server.py only sends this page to people qualified for the section. -->
-<main></main>
+<main>
+<label class="sr" for="find">Search scripts</label><input id="find" type="search" placeholder="Search scripts" hidden>
+<p id="note" role="status">Loading scripts...</p>
+<div id="list"></div>
+<p class="sr" id="said" role="status"></p>
+</main>
 <script>
-fetch('/api/me').then(r=>r.json()).then(d=>{
-  const s=d.sections?.find(s=>location.pathname==='/section/'+s.id);
-  if(!s)return location.replace('/');
-  document.getElementById('name').textContent=s.name;document.title=s.name+' - SPA Script Portal';
-}).catch(()=>{});
+{
+const $=i=>document.getElementById(i),id=location.pathname.split('/')[2];
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);return true}catch{}
+  // Older browsers and plain http pages.
+  const t=el('textarea',{value:text});t.style.position='fixed';document.body.append(t);t.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch{}
+  t.remove();return ok;
+}
+function button(label,text,cls=''){
+  const b=el('button',{type:'button',className:cls,textContent:label});let timer;
+  b.onclick=async()=>{
+    const ok=await copy(text);b.focus();b.textContent=ok?'Copied':"Can't copy";b.classList.toggle('did',ok);
+    $('said').textContent=ok?'Copied':"Your browser blocked copying. Select the text and copy it yourself.";
+    clearTimeout(timer);timer=setTimeout(()=>{b.textContent=label;b.classList.remove('did');$('said').textContent=''},1600);
+  };
+  return b;
+}
+function card(s){
+  const lines=s.text.replace(/\r\n?/g,'\n').split('\n'),many=lines.filter(l=>l.trim()).length;
+  const body=many>1&&many<=60
+    ?lines.map(l=>l.trim()?el('div',{className:'line'},el('p',{className:'txt',textContent:l}),button('Copy',l)):el('div',{className:'gap'}))
+    :[el('p',{className:'txt',textContent:s.text})];
+  const a=el('article',{},el('div',{className:'head'},el('h2',{textContent:s.title}),button(many>1?'Copy all':'Copy',s.text,'all')),...body);
+  a.words=(s.title+' '+s.text).toLowerCase();return a;
+}
+async function get(url){const r=await fetch(url);if(r.status===401)location.replace('/');if(r.status===403)location.replace('/home');if(!r.ok)throw 0;return r.json()}
+Promise.all([get('/api/me'),get('/api/scripts/'+id)]).then(([me,{scripts}])=>{
+  const name=me.sections.find(s=>s.id===id).name;
+  document.body.className=id;$('name').textContent=name;document.title=name+' - SPA Script Portal';
+  $('list').append(...scripts.map(card));$('find').hidden=scripts.length<4;
+  $('note').textContent=scripts.length?'':'No scripts here yet. An admin can add them.';$('note').hidden=!!scripts.length;
+  $('find').oninput=e=>{
+    const q=e.target.value.trim().toLowerCase();let n=0;
+    for(const a of $('list').children)n+=!(a.hidden=!a.words.includes(q));
+    $('note').hidden=n>0;$('note').textContent=n?'':'No scripts match that.';
+  };
+}).catch(()=>{$('note').textContent="Can't load the scripts. Refresh the page to try again."});
+}
 </script>
 </body>
 </html>
