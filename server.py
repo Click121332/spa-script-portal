@@ -14,6 +14,7 @@ SESSION_SECONDS = 12 * 3600
 MAX_FAILS, FAIL_WINDOW = 8, 300
 NAME = re.compile(r"[A-Za-z0-9_]{3,20}")
 ROLES = ("staff", "admin")
+SECTIONS = {"flight": "Flight Deck", "cabin": "Cabin Crew", "security": "Security", "ground": "Ground Crew"}
 LOCK = threading.RLock()
 fails = {}  # username -> times of recent wrong passwords
 
@@ -47,7 +48,17 @@ def open_db():
         token TEXT PRIMARY KEY, expires INTEGER NOT NULL,
         user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE);
     """)
+    # Older copies of the database don't have this column yet.
+    if "quals" not in [c["name"] for c in con.execute("PRAGMA table_info(users)")]:
+        con.execute("ALTER TABLE users ADD COLUMN quals TEXT NOT NULL DEFAULT ''")
     return con
+
+
+def sections_for(user):
+    """The sections this person may open. Admins may open all of them."""
+    if user["role"] == "admin":
+        return list(SECTIONS)
+    return [s for s in SECTIONS if s in user["quals"].split(",")]
 
 
 def problem_with_password(p):
@@ -123,16 +134,21 @@ class Portal(BaseHTTPRequestHandler):
         path, me = self.path.split("?")[0], self.me()
         home = "/admin" if me and me["role"] == "admin" else "/home"
         if path == "/api/me":
-            return self.json({"name": me["name"], "role": me["role"]} if me else {"name": None})
+            if not me:
+                return self.json({"error": "Your sign-in ended. Sign in again."}, 401)
+            mine = sections_for(me)
+            return self.json({"name": me["name"], "role": me["role"],
+                              "sections": [{"id": k, "name": v, "open": k in mine} for k, v in SECTIONS.items()]})
         if path == "/api/users":
             try:
                 me = self.admin()
             except Oops as e:
                 return self.json({"error": e.message}, e.status)
             with LOCK:
-                rows = DB.execute("SELECT id,name,role,active,last_seen FROM users ORDER BY role,name").fetchall()
-            return self.json({"me": me["id"], "users": [dict(r) for r in rows]})
-        # Only these three files are ever served, so data/ can't be reached.
+                rows = DB.execute("SELECT id,name,role,active,last_seen,quals FROM users ORDER BY role,name").fetchall()
+            return self.json({"me": me["id"], "sections": SECTIONS,
+                              "users": [{**dict(r), "quals": sections_for(r)} for r in rows]})
+        # Only the pages named here are ever served, so data/ can't be reached.
         if path in ("/", "/index.html"):
             return self.reply(303, Location=home) if me else self.page("index.html")
         if path in ("/home", "/admin"):
@@ -141,6 +157,12 @@ class Portal(BaseHTTPRequestHandler):
             if path == "/admin" and me["role"] != "admin":
                 return self.reply(303, Location="/home")
             return self.page(path[1:] + ".html")
+        if path.startswith("/section/") and path[9:] in SECTIONS:
+            if not me:
+                return self.reply(303, Location="/")
+            if path[9:] not in sections_for(me):
+                return self.reply(303, Location="/home")
+            return self.page("section.html")
         self.reply(404, b"Page not found")
 
     def page(self, name):
@@ -213,10 +235,14 @@ class Portal(BaseHTTPRequestHandler):
         bad = problem_with_password(b.get("password"))
         if bad or role not in ROLES:
             raise Oops(400, bad or "Pick staff or admin.")
+        quals = b.get("quals", [])
+        if not isinstance(quals, list) or any(q not in list(SECTIONS) for q in quals):
+            raise Oops(400, "Pick sections from the list.")
         hashed = hash_password(b["password"])
         try:
             with LOCK:
-                DB.execute("INSERT INTO users(name,password,role) VALUES(?,?,?)", (name.strip(), hashed, role))
+                DB.execute("INSERT INTO users(name,password,role,quals) VALUES(?,?,?,?)",
+                           (name.strip(), hashed, role, ",".join(quals)))
         except sqlite3.IntegrityError:
             raise Oops(409, "That username is already on the list.")
         self.json({"ok": True})
@@ -242,8 +268,13 @@ class Portal(BaseHTTPRequestHandler):
                 raise Oops(400, "That change isn't allowed.")
             if user["id"] == me["id"] and (role != "admin" or not active):
                 raise Oops(400, "You can't ground or demote yourself.")
-            DB.execute("UPDATE users SET role=?,active=?,password=? WHERE id=?",
-                       (role, int(active), hashed or user["password"], user["id"]))
+            quals = {q for q in user["quals"].split(",") if q}
+            if "section" in b:
+                if b["section"] not in list(SECTIONS) or not isinstance(b.get("qualified"), bool):
+                    raise Oops(400, "Pick a section from the list.")
+                (quals.add if b["qualified"] else quals.discard)(b["section"])
+            DB.execute("UPDATE users SET role=?,active=?,password=?,quals=? WHERE id=?",
+                       (role, int(active), hashed or user["password"], ",".join(sorted(quals)), user["id"]))
             if hashed or not active:  # sign them out everywhere, but keep this browser signed in
                 DB.execute("DELETE FROM sessions WHERE user_id=? AND token<>?", (user["id"], self.token()))
         self.json({"ok": True})

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SPA Script Portal</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;background:light-dark(#fff,#071a3d);color:light-dark(#0a2458,#eef5ff);font:16px/1.5 Outfit,"Trebuchet MS",sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px}
+a{color:light-dark(#1250ab,#5cc8e6);font-weight:500;padding:10px 0}h1{font-size:20px;font-weight:600;margin:0}
+:focus-visible{outline:3px solid #2a9bd3;outline-offset:2px}
+</style>
+</head>
+<body>
+<header><a href="/home">All sections</a><h1 id="name"></h1></header>
+<!-- Blank for now. server.py only sends this page to people qualified for the section. -->
+<main></main>
+<script>
+fetch('/api/me').then(r=>r.json()).then(d=>{
+  const s=d.sections?.find(s=>location.pathname==='/section/'+s.id);
+  if(!s)return location.replace('/');
+  document.getElementById('name').textContent=s.name;document.title=s.name+' - SPA Script Portal';
+}).catch(()=>{});
+</script>
+</body>
+</html>

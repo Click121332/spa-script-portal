@@ -32,25 +32,32 @@ label{display:grid;gap:5px;font-weight:500}
 .off .flaps{opacity:.45}
 .state b{font-weight:600;color:#7fe3b5}.off .state b{color:var(--bad)}.state{font-size:14px;color:var(--soft);line-height:1.35}.state b{display:block;font-size:16px}
 .acts{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px}.acts button{font-size:14px;padding:0 11px}
+.quals{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--soft)}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 11px;border:1.5px solid var(--line);border-radius:22px;font-size:14px;font-weight:500;color:var(--soft);cursor:pointer}
+.chip input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--cyan)}
+.chip:has(:checked){background:#14406f;border-color:var(--cyan);color:#fff}.chip:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}.chip input:focus-visible{outline:0}
+#add fieldset{grid-column:1/-1;border:0;margin:0;padding:0}#add legend{padding:0 0 5px;font-weight:500}
+.nav{margin-left:auto;color:var(--ink);font-size:16px;font-weight:500;padding:10px 6px}.top .nav+button{margin-left:0;font-size:16px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 dialog{width:min(420px,calc(100vw - 28px));border:0;border-radius:16px;padding:24px;background:#12305f;color:var(--ink)}
 dialog::backdrop{background:#030a1acc}dialog h2{margin:0 0 6px;font-size:24px;line-height:1.15}dialog form{display:grid;gap:14px}
 .end{display:flex;justify-content:flex-end;gap:8px}
-@media(max-width:940px){.acts{justify-content:flex-start}#add{grid-template-columns:1fr}#board li{grid-template-columns:1fr}.top button{margin-left:auto}}
+@media(max-width:940px){.acts{justify-content:flex-start}#add{grid-template-columns:1fr}#board li{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="top"><svg viewBox="40 36 672 412" aria-hidden="true"><path d="M45 428C150 372 210 350 272 300C342 244 390 150 403 42C414 95 417 160 408 212C392 258 330 312 240 355C190 379 135 400 98 412C78 419 60 426 45 428z"/><path d="M112 415C285 378 425 300 632 64C602 140 557 235 490 305C424 374 330 405 230 416C185 421 135 421 112 415z"/><path d="M45 428C75 422 95 424 125 424C300 425 400 375 480 325C560 275 610 266 706 250C642 280 620 315 560 360C490 410 400 440 300 441C220 443 120 438 45 428z"/></svg><span><b>south</b>pacific</span><button id="out">Sign out</button></div>
+<div class="top"><svg viewBox="40 36 672 412" aria-hidden="true"><path d="M45 428C150 372 210 350 272 300C342 244 390 150 403 42C414 95 417 160 408 212C392 258 330 312 240 355C190 379 135 400 98 412C78 419 60 426 45 428z"/><path d="M112 415C285 378 425 300 632 64C602 140 557 235 490 305C424 374 330 405 230 416C185 421 135 421 112 415z"/><path d="M45 428C75 422 95 424 125 424C300 425 400 375 480 325C560 275 610 266 706 250C642 280 620 315 560 360C490 410 400 440 300 441C220 443 120 438 45 428z"/></svg><span><b>south</b>pacific</span><a class="nav" href="/home">Sections</a><button id="out">Sign out</button></div>
 <h1>Crew manifest</h1>
-<p class="soft">Everyone cleared on this board can sign in to the portal.</p>
+<p class="soft">Everyone cleared on this board can sign in. Staff can only open the sections you tick.</p>
 <form id="add" autocomplete="off">
 <label>Username<input id="name" maxlength="20" autocapitalize="none" spellcheck="false" autocomplete="off" required></label>
 <label for="pass">Password<span class="pw"><input id="pass" minlength="4" maxlength="128" autocapitalize="none" spellcheck="false" autocomplete="off" required><button type="button" data-make="pass">Make one</button></span></label>
 <label>Role<select id="role"><option value="staff">Staff</option><option value="admin">Admin</option></select></label>
 <button class="go">Add to crew</button>
+<fieldset id="qf"><legend>Qualified for</legend><div class="quals" id="nq"></div></fieldset>
 </form>
 <p class="msg" id="msg" role="status"></p>
 <ul id="board"></ul>
@@ -76,8 +83,10 @@ async function call(url,body){
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').classList.toggle('bad',!!bad)};
 const seen=t=>t?'Last in '+new Date(t*1000).toLocaleDateString(undefined,{month:'short',day:'numeric'})+', '+new Date(t*1000).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'Never signed in';
 let flipped=new Set(),job;
+const chip=(text,p)=>el('label',{className:'chip'},el('input',{type:'checkbox',...p}),text);
 async function load(){
-  const {me,users}=await call('/api/users');
+  const {me,users,sections}=await call('/api/users'),focus=document.activeElement?.ariaLabel;
+  if(!$('nq').children.length)$('nq').append(...Object.entries(sections).map(([k,v])=>chip(v,{value:k})));
   $('board').replaceChildren(...users.map((u,row)=>{
     const fresh=!flipped.has(u.id);flipped.add(u.id);
     const flaps=el('div',{className:'flaps',ariaHidden:'true'},...[...u.name].map((c,i)=>{const f=el('i',{textContent:c});f.style.animation=fresh?'':'none';f.style.animationDelay=Math.min(row,8)*90+i*35+'ms';return f}));
@@ -88,10 +97,20 @@ async function load(){
       act(u.role==='admin'?'Make staff':'Make admin',change({role:u.role==='admin'?'staff':'admin'},u.name+(u.role==='admin'?' is now staff.':' is now an admin.'))),
       act(u.active?'Ground':'Clear to fly',change({active:!u.active},u.name+(u.active?" is grounded and can't sign in.":' can sign in again.'))),
       act('Remove',()=>ask(u,'remove')));
+    const quals=el('div',{className:'quals'});
+    if(u.role==='admin')quals.append('Admins can open every section.');
+    else for(const [k,v] of Object.entries(sections)){
+      const c=chip(v,{checked:u.quals.includes(k),ariaLabel:v+' for '+u.name,onchange:async e=>{
+        const on=e.target.checked;
+        try{await call('/api/users/change',{id:u.id,section:k,qualified:on});say(u.name+(on?' is now qualified for ':' is no longer qualified for ')+v+'.')}
+        catch(x){e.target.checked=!on;say(x.message,1)}
+      }});quals.append(c);
+    }
     return el('li',{className:u.active?'':'off'},
       el('div',{},el('span',{className:'sr',textContent:u.name}),flaps),
-      el('div',{className:'state'},el('b',{textContent:u.active?'Cleared':'Grounded'}),(u.role==='admin'?'Admin':'Staff')+(u.id===me?' (you)':''),el('br'),seen(u.last_seen)),acts);
+      el('div',{className:'state'},el('b',{textContent:u.active?'Cleared':'Grounded'}),(u.role==='admin'?'Admin':'Staff')+(u.id===me?' (you)':''),el('br'),seen(u.last_seen)),acts,quals);
   }));
+  if(focus)[...$('board').querySelectorAll('[aria-label]')].find(e=>e.ariaLabel===focus)?.focus();
 }
 function ask(u,kind){
   job={u,kind};const pw=kind==='password';
@@ -107,13 +126,14 @@ $('df').onsubmit=async e=>{e.preventDefault();const {u,kind}=job;
   }catch(x){$('dm').textContent=x.message;$('dm').hidden=false}
 };
 $('add').onsubmit=async e=>{e.preventDefault();const name=$('name').value.trim();
-  try{await call('/api/users/add',{name,password:$('pass').value,role:$('role').value});e.target.reset();await load();say(name+' is on the crew.');$('name').focus()}catch(x){say(x.message,1)}
+  try{await call('/api/users/add',{name,password:$('pass').value,role:$('role').value,quals:[...document.querySelectorAll('#nq :checked')].map(c=>c.value)});e.target.reset();$('qf').hidden=false;await load();say(name+' is on the crew.');$('name').focus()}catch(x){say(x.message,1)}
 };
 for(const b of document.querySelectorAll('[data-make]'))b.onclick=()=>{
   const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',out=[];
   while(out.length<14){const n=crypto.getRandomValues(new Uint8Array(1))[0];if(n<a.length*4)out.push(a[n%a.length])}
   $(b.dataset.make).value=out.join('');
 };
+$('role').onchange=e=>{$('qf').hidden=e.target.value==='admin'};
 $('out').onclick=async()=>{try{await call('/api/logout',{});location.replace('/')}catch(x){say(x.message,1)}};
 load().catch(e=>say(e.message,1));
 }
