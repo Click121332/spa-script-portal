@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 752 752'%3E%3Crect width='752' height='752' rx='150' fill='%230c2f7c'/%3E%3Cg fill='%23fff' transform='translate(0 132)'%3E%3Cpath d='M45 428C150 372 210 350 272 300C342 244 390 150 403 42C414 95 417 160 408 212C392 258 330 312 240 355C190 379 135 400 98 412C78 419 60 426 45 428z'/%3E%3Cpath d='M112 415C285 378 425 300 632 64C602 140 557 235 490 305C424 374 330 405 230 416C185 421 135 421 112 415z'/%3E%3Cpath d='M45 428C75 422 95 424 125 424C300 425 400 375 480 325C560 275 610 266 706 250C642 280 620 315 560 360C490 410 400 440 300 441C220 443 120 438 45 428z'/%3E%3C/g%3E%3C/svg%3E">
+<title>SPA Script Portal</title>
+<meta name="claude:search" content="Login screen for the SPA Script Portal, for the Roblox airline SouthPacific. A person types a username and password and presses Sign in; accounts are not connected yet. Shows the airline logo on a blue aircraft tail above a tropical sea, beside a clean sign-in form. Also: login page, staff portal, crew sign-in.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#071a3d);--ink:light-dark(#0a2458,#eef5ff);--soft:light-dark(#48597c,#a9bfe2);--line:light-dark(#8292b1,#5d7bb0);--field:light-dark(#ffffff,#0d2756);--btn:light-dark(#1250ab,#5cc8e6);--btnink:light-dark(#ffffff,#06193a);--brand:light-dark(#12387f,#ffffff);--bad:light-dark(#b3261e,#ffa28f);--note:light-dark(#dff2fa,#12376f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,"Trebuchet MS",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(330px,1fr);min-height:100%}
+.view{position:relative;overflow:hidden;background:#2f8fc4}
+.view svg{position:absolute;inset:0;width:100%;height:100%}
+.cloud{animation:drift 60s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(70px)}}
+@media(max-width:639px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:32vh auto}.view{min-height:170px}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="view">
+<svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A SouthPacific tail fin with the white wing logo, above a tropical sea">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#2a7fc0"/><stop offset="1" stop-color="#d8f1f8"/></linearGradient>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#2fb0cf"/><stop offset="1" stop-color="#0b4f8f"/></linearGradient>
+<linearGradient id="fin" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#0c2f7c"/><stop offset="1" stop-color="#0a4fb0"/></linearGradient><clipPath id="hull"><path d="M20 812C90 760 190 728 300 722L900 716V1000H560C360 960 120 890 20 812z"/></clipPath>
+</defs>
+<path fill="url(#sky)" d="M0 0h900v520H0z"/>
+<circle cx="640" cy="385" r="62" fill="#fff6d8"/>
+<g class="cloud" fill="#fff">
+<path opacity=".55" d="M-90 470c30-40 80-36 100-14 24-42 96-40 112 2 34-18 76-4 84 26H-90z"/>
+<path opacity=".9" d="M480 250c12-34 58-40 78-14 26-46 104-38 116 10 36-12 70 6 76 32H448c2-16 14-26 32-28z"/>
+<path opacity=".8" d="M60 170c10-26 44-30 60-10 20-34 78-28 88 8 26-8 50 4 56 24H36c2-12 10-20 24-22z"/>
+</g>
+<path fill="url(#sea)" d="M0 520h900v480H0z"/>
+<path fill="#2b86b0" d="M560 520c30-26 56-44 84-38 22-26 60-24 84 6 24 0 40 14 56 32z"/>
+<path fill="#1f7099" d="M660 520c10-20 40-36 68-32 24 0 40 14 56 32z"/>
+<g transform="translate(-40 150)">
+<path fill="#5fe0d3" d="M-20 742c20-66 130-96 226-82 92 14 150 58 128 104-24 52-140 74-238 56C22 806-32 784-20 742z"/>
+<path fill="#a9f3e6" d="M36 736c30-40 108-54 174-44 62 10 92 38 76 66-20 34-102 46-168 34-60-10-98-30-82-56z"/>
+<path fill="#ffe9bd" d="M66 716c36-30 122-34 166-10 22 14 6 26-22 22-48-8-78 0-112 14-30 12-54-6-32-26z"/>
+<path fill="#1f8f63" d="M84 712c14-16 34-14 46-8 16-16 44-14 56 0 20-6 36 4 38 14-46-8-84-2-120 14-20 6-32-8-20-20z"/>
+<path fill="#126b4d" d="M130 722c18-14 66-16 94-4-46-8-84-2-120 14 6-4 14-6 26-10z"/>
+<path fill="#ffe9bd" d="M196 776c24-10 58-12 70-2 6 10-30 18-56 16-18 0-26-8-14-14z"/>
+<path fill="#1f8f63" d="M208 775c14-8 36-8 44-2-10 8-34 10-44 2z"/>
+</g>
+<g stroke="#8be6e2" stroke-width="3" stroke-linecap="round" opacity=".6"><path d="M400 585h70M90 600h48M420 660h36M60 890h90M250 930h60M330 860h44"/></g>
+<!-- tail fin and fuselage in SouthPacific livery -->
+<path fill="url(#fin)" d="M150 120q2-10 14-10h146q14 0 22 12l330 500c40 60 100 94 190 104H232z"/>
+<path fill="#08245f" d="M150 120l82 606h34L176 110h-12q-12 0-14 10z"/>
+<g clip-path="url(#hull)">
+<path fill="#f7fbff" d="M0 700h900v300H0z"/>
+<path fill="#5fd0e4" d="M0 700h868C800 850 640 960 380 1010H0z"/>
+<path fill="#2a9bd3" d="M0 700h790C720 830 560 930 300 990H0z"/>
+<path fill="#1565c0" d="M0 700h700C630 810 470 890 220 950H0z"/>
+<path fill="#0b3a92" d="M0 700h590C520 790 380 850 140 900H0z"/>
+<g fill="#0a2458"><rect x="858" y="800" width="20" height="30" rx="9"/><rect x="814" y="800" width="20" height="30" rx="9"/><rect x="770" y="800" width="20" height="30" rx="9"/><rect x="726" y="800" width="20" height="30" rx="9"/><rect x="682" y="800" width="20" height="30" rx="9"/></g>
+</g>
+<path fill="#c9d9ea" d="M470 806L96 902l-14 24 330-40z"/><path fill="#f7fbff" d="M470 806L96 902l330-62z"/>
+<g fill="#fff" transform="translate(236 372) scale(.44)"><path d="M45 428C150 372 210 350 272 300C342 244 390 150 403 42C414 95 417 160 408 212C392 258 330 312 240 355C190 379 135 400 98 412C78 419 60 426 45 428z"/><path d="M112 415C285 378 425 300 632 64C602 140 557 235 490 305C424 374 330 405 230 416C185 421 135 421 112 415z"/><path d="M45 428C75 422 95 424 125 424C300 425 400 375 480 325C560 275 610 266 706 250C642 280 620 315 560 360C490 410 400 440 300 441C220 443 120 438 45 428z"/></g>
+</svg>
+</div>
+
+<style>
+main{display:grid;align-content:center;padding:32px clamp(20px,5vw,72px)}
+form{width:100%;max-width:400px;margin:auto;display:grid;gap:18px}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;font-weight:600;margin:0;text-wrap:balance}
+p{margin:0}.brand{display:flex;align-items:center;gap:12px;color:var(--brand);font-size:25px;line-height:1;margin-bottom:26px}.brand svg{width:66px;fill:currentColor}.brand b{font-weight:600}
+.sub{color:var(--soft);margin-top:10px}
+label{font-weight:500}
+.f{display:grid;gap:6px}
+.box{position:relative}
+input:not([type=checkbox]){width:100%;height:50px;padding:0 14px;font:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px}
+#password{padding-right:74px}
+input[aria-invalid=true]{border-color:var(--bad)!important}
+:focus-visible{outline:3px solid #2a9bd3;outline-offset:2px}
+#show{position:absolute;right:3px;top:3px;height:44px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--btn);font:500 15px Outfit,sans-serif;cursor:pointer}
+.err{color:var(--bad);font-size:14px}.hint{color:var(--soft);font-size:14px}
+.keep{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400;cursor:pointer}
+.keep input{width:20px;height:20px;accent-color:var(--btn);margin:0}
+#go{height:52px;border:0;border-radius:10px;background:var(--btn);color:var(--btnink);font:600 17px Outfit,sans-serif;cursor:pointer}
+#go:hover{filter:brightness(1.1)}
+#status{background:var(--note);border-radius:10px;padding:12px 14px}
+[hidden]{display:none!important}
+</style>
+<main>
+<form id="login" novalidate>
+<header><div class="brand"><svg viewBox="40 36 672 412" aria-hidden="true"><path d="M45 428C150 372 210 350 272 300C342 244 390 150 403 42C414 95 417 160 408 212C392 258 330 312 240 355C190 379 135 400 98 412C78 419 60 426 45 428z"/><path d="M112 415C285 378 425 300 632 64C602 140 557 235 490 305C424 374 330 405 230 416C185 421 135 421 112 415z"/><path d="M45 428C75 422 95 424 125 424C300 425 400 375 480 325C560 275 610 266 706 250C642 280 620 315 560 360C490 410 400 440 300 441C220 443 120 438 45 428z"/></svg><span><b>south</b>pacific</span></div><h1>SPA Script Portal</h1><p class="sub">Sign in with your SouthPacific account.</p></header>
+<div class="f"><label for="username">Username</label>
+<input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="uerr">
+<p class="err" id="uerr" hidden>Enter your username.</p></div>
+<div class="f"><label for="password">Password</label>
+<div class="box"><input id="password" name="password" type="password" autocomplete="current-password" aria-describedby="perr caps phint"><button type="button" id="show" aria-controls="password" aria-label="Show password">Show</button></div>
+<p class="err" id="perr" hidden>Enter your password.</p>
+<p class="hint" id="caps" hidden>Caps Lock is on.</p>
+<p class="hint" id="phint">Never enter your Roblox password here.</p></div>
+<label class="keep"><input type="checkbox" id="remember">Remember my username</label>
+<button id="go">Sign in</button>
+<p id="status" role="status" hidden></p>
+</form>
+</main>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),u=$('username'),p=$('password'),r=$('remember'),st=$('status'),KEY='spa-portal-username';
+try{const s=localStorage.getItem(KEY);if(s){u.value=s;r.checked=true}}catch{}
+const save=()=>{try{r.checked&&u.value.trim()?localStorage.setItem(KEY,u.value.trim()):localStorage.removeItem(KEY)}catch{}};
+r.addEventListener('change',save);
+$('show').addEventListener('click',e=>{const on=p.type==='password';p.type=on?'text':'password';e.target.textContent=on?'Hide':'Show';e.target.setAttribute('aria-label',on?'Hide password':'Show password')});
+const mark=(el,err,bad)=>{el.setAttribute('aria-invalid',bad);$(err).hidden=!bad};
+u.addEventListener('input',()=>{mark(u,'uerr',false);st.hidden=true});
+p.addEventListener('input',()=>{mark(p,'perr',false);st.hidden=true});
+for(const k of ['keydown','keyup'])p.addEventListener(k,e=>{$('caps').hidden=!e.getModifierState?.('CapsLock')});
+p.addEventListener('blur',()=>{$('caps').hidden=true});
+
+// Replace this when accounts are ready: check the login on a server, never in this page.
+function signIn(){
+  st.textContent="Accounts aren't connected yet, so nobody can sign in. Nothing you typed was sent.";
+  st.hidden=false;
+}
+$('login').addEventListener('submit',e=>{
+  e.preventDefault();st.hidden=true;
+  const a=!u.value.trim(),b=!p.value;
+  mark(u,'uerr',a);mark(p,'perr',b);
+  if(a||b){(a?u:p).focus();return}
+  save();signIn();p.value='';
+});
+}
+</script>
+<script type="module">const h=self.claude?.hot,u=document.getElementById('username');let t=0;u.addEventListener('input',()=>{t=1;h?.snapshot(()=>({u:u.value}))});h?.ready(d=>{if(!t&&d?.u)u.value=d.u})</script>
+</body>
+</html>
