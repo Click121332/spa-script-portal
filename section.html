@@ -6,73 +6,271 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#071a3d);--ink:light-dark(#0a2458,#eef5ff);--soft:light-dark(#48597c,#a9bfe2);--line:light-dark(#c5d3e8,#2c4a83);--btn:light-dark(#1250ab,#5cc8e6);--on:light-dark(#fff,#06193a)}
+:root{color-scheme:light dark;--bg:light-dark(#eaf6fb,#071a3d);--card:light-dark(#fff,#0d2756);--ink:light-dark(#0a2458,#eef5ff);--soft:light-dark(#48597c,#a9bfe2);--line:light-dark(#c5d8e8,#2c4a83);--btn:light-dark(#1250ab,#5cc8e6);--on:light-dark(#fff,#06193a);--fill:light-dark(#d3f1e4,#0f4f4a);--miss:light-dark(#ffe2ad,#6b4700)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 Outfit,"Trebuchet MS",sans-serif}
-header{background:#0b3a92;color:#fff;padding:18px clamp(16px,5vw,60px) 30px}
-.flight header{background:#0b3a92}.cabin header{background:#5fd0e4;color:#06193a}.security header{background:#1565c0}.ground header{background:#ffd166;color:#2b1d00}
-header a{color:inherit;font-weight:500;display:inline-block;padding:10px 0}h1{font-size:clamp(36px,7vw,64px);line-height:1.05;font-weight:600;margin:14px 0 0}
-main{max-width:900px;padding:26px clamp(16px,5vw,60px) 70px}
-#find{width:100%;height:50px;padding:0 14px;font:inherit;color:var(--ink);background:none;border:1.5px solid #8292b1;border-radius:10px}
-article{padding:26px 0}article+article{border-top:1.5px solid var(--line)}
-.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:10px}h2{flex:1 1 200px;font-size:25px;line-height:1.2;font-weight:600;margin:0;overflow-wrap:anywhere}
-button{font:500 15px Outfit,"Trebuchet MS",sans-serif;min-height:44px;padding:0 14px;border-radius:9px;border:1.5px solid var(--line);color:var(--btn);background:none;cursor:pointer}
-button:hover{border-color:var(--btn)}.all{background:var(--btn);border-color:var(--btn);color:var(--on);font-weight:600}
-button.did{background:#0b7a55;border-color:#0b7a55;color:#fff}
-.line{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:14px;align-items:center;padding:4px 0}.line button{padding:0}
-.txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.gap{height:14px}
-:focus-visible{outline:3px solid #2a9bd3;outline-offset:2px}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 Outfit,"Trebuchet MS",sans-serif;overflow-x:clip}
+p{margin:0}.in{max-width:1080px;margin:auto;padding-inline:clamp(14px,4vw,36px)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
+button,input,select{font:inherit;color:var(--ink);min-height:44px;border-radius:9px}
+button{font-size:15px;font-weight:500;padding:0 14px;border:1.5px solid var(--line);color:var(--btn);background:none;cursor:pointer}button:hover{border-color:var(--btn)}
+.go{background:var(--btn);border-color:var(--btn);color:var(--on);font-weight:600}button.did{background:#0b7a55;border-color:#0b7a55;color:#fff}
+:focus-visible{outline:3px solid #2a9bd3;outline-offset:2px}
+
+/* The sky at the destination */
+#sky{position:relative;overflow:hidden;color:#fff;padding:14px 0 96px;background:#0b3a92}
+.security #sky{background:#1565c0}.ground #sky{background:#7a4a00}.cabin #sky{background:#0a6c86}
+#sky[data-w=sun]{background:linear-gradient(#0a56a8,#1877b5)!important}#sky[data-w=night]{background:linear-gradient(#040b1d,#16376b)!important}
+#sky[data-w=cloud]{background:linear-gradient(#3b5270,#56708d)!important}#sky[data-w=rain]{background:linear-gradient(#1b2f44,#35526d)!important}
+#sky[data-w=snow]{background:linear-gradient(#3f5876,#587290)!important}#sky[data-w=storm]{background:linear-gradient(#15172b,#3a3560)!important}
+#sky>.in{position:relative;z-index:2}
+#fx{position:absolute;inset:-60px 0 0;pointer-events:none}
+[data-w=sun] #fx{background:radial-gradient(circle at 62% 46%,#fff3c4 0 44px,#ffe08a55 45px 74px,#ffe08a22 75px 112px,transparent 113px)}
+[data-w=night] #fx{background:radial-gradient(circle at 62% 46%,#f3f1de 0 34px,#f3f1de1f 35px 62px,transparent 63px),radial-gradient(#fff 1.2px,transparent 1.7px) 12px 20px/97px 83px,radial-gradient(#ffffffa0 1px,transparent 1.5px) 50px 40px/61px 71px}
+[data-w=cloud] #fx{background:radial-gradient(ellipse 120px 34px at 50% 50%,#ffffff40 98%,transparent) 8% 38%/420px 210px,radial-gradient(ellipse 80px 26px at 50% 50%,#ffffff30 98%,transparent) 60px 90px/330px 170px;animation:clouds 60s linear infinite}
+[data-w=rain] #fx,[data-w=storm] #fx{background:repeating-linear-gradient(100deg,transparent 0 24px,#cfe6ff3d 24px 25.500px),repeating-linear-gradient(100deg,transparent 0 41px,#cfe6ff2b 41px 43px);animation:pour .35s linear infinite}
+[data-w=snow] #fx{background:radial-gradient(#fff 2.4px,transparent 3px) 0 0/60px 60px,radial-gradient(#ffffffb0 1.6px,transparent 2.2px) 24px 30px/44px 60px;animation:rain 5s linear infinite}
+@keyframes pour{to{transform:translate(-10.4px,59px)}}@keyframes rain{to{transform:translateY(60px)}}@keyframes clouds{to{background-position:calc(8% + 420px) 38%,390px 90px}}
+#sky a{color:#fff;font-weight:500;display:inline-block;padding:9px 0}
+.big{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 40px;margin-top:12px}
+h1{font-size:clamp(38px,7vw,66px);line-height:1;font-weight:600;margin:0}
+#wx{text-align:right;line-height:1.25;text-shadow:0 1px 8px #0008;margin-left:auto}#wx b{display:block;font-size:clamp(26px,4vw,38px);font-weight:600;line-height:1.1}
+
+/* Boarding pass */
+#pass{position:relative;z-index:3;margin-top:-72px;background:var(--card);border-radius:18px;box-shadow:0 16px 40px #0a24582e}
+#pass summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;padding:16px 22px;cursor:pointer;list-style:none;border-radius:18px}
+#pass summary::-webkit-details-marker{display:none}
+#pass summary b{font-size:21px;font-weight:600;flex:1 1 auto;overflow-wrap:anywhere}#pass summary span{color:var(--btn);font-weight:500;font-size:15px}
+.tix{display:grid;grid-template-columns:1fr 210px}
+#fields{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:4px 22px 24px;align-content:start}
+#fields label{display:block;font-size:14px;color:var(--soft)}
+#fields input,#fields select{width:100%;padding:0 11px;font-size:17px;font-weight:500;background:var(--bg);border:1.5px solid #8292b1}
+#fields .two{grid-column:span 2}#hint{grid-column:1/-1;font-size:14px;color:var(--soft)}
+.stub{position:relative;border-left:3px dashed var(--line);padding:4px 20px 22px;display:grid;gap:9px;align-content:start}
+.bars{height:46px;color:var(--ink);background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 5px,currentColor 5px 6px,transparent 6px 10px)}
+#offer{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 22px;background:var(--fill);border-radius:0 0 18px 18px}#offer p{flex:1 1 220px}
+
+/* Flight path */
+#path{overflow-x:auto;margin:22px 0 0;scrollbar-width:thin}
+#track{position:relative;height:128px;min-width:100%}
+#track>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#track>svg path{fill:none;stroke:light-dark(#7fa3c4,#4a6ba6);stroke-width:3;stroke-dasharray:2 8;stroke-linecap:round}
+#track button{position:absolute;transform:translate(-50%,-14px);width:112px;min-height:76px;padding:34px 2px 0;border:0;color:var(--soft);line-height:1.15;font-size:15px;display:block;vertical-align:top}
+#track button::before{content:"";position:absolute;left:50%;top:7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);border:3px solid light-dark(#5d86ad,#7fa0d8)}
+#track .has::before{background:light-dark(#5d86ad,#7fa0d8)}#track [aria-pressed=true]{color:var(--ink);font-weight:600}#track [aria-pressed=true]::before{opacity:0}
+#jet{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none;transition:left .6s cubic-bezier(.4,0,.2,1),top .6s;color:var(--btn)}#jet svg{fill:currentColor;filter:drop-shadow(0 3px 4px #0003)}
+
+/* Scripts */
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:20px 0 14px}.bar h2{flex:1 1 220px;font-size:30px;line-height:1.1;font-weight:600;margin:0}
+#find{width:min(260px,100%);padding:0 14px;background:var(--card);border:1.5px solid #8292b1}
+#list{display:grid;gap:16px}
+article{background:var(--card);border-radius:16px;padding:20px 22px}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}h3{flex:1 1 200px;font-size:22px;line-height:1.2;font-weight:600;margin:0;overflow-wrap:anywhere}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:14px;align-items:center;padding:5px 0}.line button{padding:0}.gap{height:12px}
+.line.done .txt{opacity:.55}.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.txt mark{background:var(--fill);color:inherit;border-radius:5px;padding:1px 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.txt mark.no{background:var(--miss)}
+#next{margin:20px 0 0}footer{padding:44px 0 90px;font-size:14px;color:var(--soft)}footer a{color:var(--btn)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100vw - 28px);padding:11px 18px;border-radius:12px;background:#0a2458;color:#fff;box-shadow:0 8px 26px #0006;z-index:9;width:max-content}#toast:empty{display:none}
+@media(max-width:860px){.tix{grid-template-columns:1fr}#fields{grid-template-columns:1fr 1fr}.stub{border-left:0;border-top:3px dashed var(--line);margin:0 22px;padding:16px 0 20px;grid-template-columns:1fr 1fr}.bars{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><a href="/home">All sections</a><h1 id="name"></h1></header>
-<main>
-<label class="sr" for="find">Search scripts</label><input id="find" type="search" placeholder="Search scripts" hidden>
+<div id="sky"><div id="fx"></div><div class="in"><a href="/home">All sections</a><div class="big"><h1 id="name"></h1><p id="wx" hidden></p></div></div></div>
+<main class="in">
+<details id="pass" open>
+<summary><b id="sum">Flight details</b><span id="tog">Hide</span></summary>
+<div class="tix"><div id="fields"></div><div class="stub"><div class="bars" aria-hidden="true"></div><button class="go" id="share">Share with crew</button><button id="reset">New flight</button></div></div>
+<div id="offer" hidden><p id="otext"></p><button class="go" id="use">Use it</button><button id="nah">No thanks</button></div>
+</details>
+<div id="path" hidden><div id="track" role="group" aria-label="Phases"></div></div>
+<div class="bar"><h2 id="ptitle"></h2><label class="sr" for="find">Search every phase</label><input id="find" type="search" placeholder="Search every phase" hidden></div>
 <p id="note" role="status">Loading scripts...</p>
 <div id="list"></div>
-<p class="sr" id="said" role="status"></p>
+<button class="go" id="next" hidden></button>
+<footer id="credit" hidden>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, CC BY 4.0</footer>
 </main>
+<div id="toast" role="status"></div>
 <script>
 {
 const $=i=>document.getElementById(i),id=location.pathname.split('/')[2];
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+let toastTimer;const toast=t=>{$('toast').textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',3200)};
+async function get(url,body){
+  const r=await fetch(url,body?{method:'POST',headers:{'X-Portal':'1'},body:JSON.stringify(body)}:{});
+  if(r.status===401)location.replace('/');
+  const d=await r.json();if(!r.ok)throw Object.assign(Error(d.error),{status:r.status});return d;
+}
+
+/* ---- flight details: v holds what was typed, kept in this browser ---- */
+const CORE=['flight number','from','destination','gate','departure time','flight time','aircraft','captain'];
+const EG={'flight number':'SP204',from:'Auckland',destination:'Nadi',gate:'4','departure time':'6:30 PM','flight time':'3 hours',aircraft:'Airbus A320',captain:'Captain Mango'};
+const LIVE=['weather','temperature','wind','local time'],WORD=/\{([A-Za-z][A-Za-z0-9 ]{0,29})\}/g;
+let me,v={},wx=null,scripts=[],phases=[],used=new Set(),paint=[],KEY;
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const SKY=c=>c<1?'clear':c<2?'mostly clear':c<3?'partly cloudy':c<4?'overcast':c<50?'foggy':c<58?'drizzly':c===65||c===82?'very rainy':c<70||c>=80&&c<83?'rainy':c<80||c<87?'snowy':'stormy';
+function value(k){
+  if(wx&&LIVE.includes(k))return{
+    weather:()=>wx.code<2&&wx.day?(wx.code?'mostly sunny':'sunny'):SKY(wx.code),
+    temperature:()=>Math.round(wx.celsius*1.8+32)+'°F ('+Math.round(wx.celsius)+'°C)',
+    wind:()=>Math.round(wx.kmh*.6214)+' mph ('+Math.round(wx.kmh)+' km/h)',
+    'local time':()=>new Date(Date.now()+wx.offset*1000).toLocaleTimeString('en-US',{timeZone:'UTC',hour:'numeric',minute:'2-digit'})}[k]();
+  if(k==='greeting'){const h=new Date().getHours();return h<12?'good morning':h<18?'good afternoon':'good evening'}
+  if(k==='my name')return me.name;
+  const x=(v[k]||'').trim();
+  return['from','destination','captain'].includes(k)&&x===x.toLowerCase()?x.replace(/(^|[\s-])\p{L}/gu,c=>c.toUpperCase()):x;
+}
+const resolve=(w)=>{const k=w.toLowerCase(),x=value(k);return x?(k==='greeting'&&/^[A-Z]/.test(w)?cap(x):x):''};
+const filled=t=>t.replace(WORD,(_,w)=>resolve(w)||'['+w.toLowerCase()+']');
+const missing=t=>[...new Set([...t.matchAll(WORD)].filter(m=>!resolve(m[1])).map(m=>m[1].toLowerCase()))];
+function draw(p,t){ // text with the filled-in parts marked
+  p.replaceChildren();let at=0;
+  for(const m of t.matchAll(WORD)){const x=resolve(m[1]);p.append(t.slice(at,m.index),el('mark',{className:x?'':'no',textContent:x||'['+m[1].toLowerCase()+']'}));at=m.index+m[0].length}
+  p.append(t.slice(at));
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch{}};
+function refresh(){
+  for(const f of paint)f();
+  const to=value('destination'),n=value('flight number'),g=value('gate');
+  $('sum').textContent=n||to||g?[n||'Flight',to&&'to '+to,g&&'from gate '+g].filter(Boolean).join(' '):'Flight details';
+  const s=$('sky');$('wx').hidden=!wx;
+  if(wx){
+    const c=wx.code;s.dataset.w=c>=95?'storm':c>=71&&c<80||c>=85?'snow':c>=51?'rain':c>=3?'cloud':wx.day?'sun':'night';
+    $('wx').replaceChildren(el('b',{textContent:value('temperature')}),cap(value('weather'))+' in '+wx.options[wx.pick].split(',')[0],el('br'),'Local time '+value('local time'));
+  }else delete s.dataset.w;
+}
+function fields(){
+  const live=LIVE.filter(k=>used.has(k)),extra=[...used].filter(k=>!CORE.includes(k)&&!LIVE.includes(k)&&k!=='greeting'&&k!=='my name');
+  const had=document.activeElement?.id;
+  const box=k=>{
+    const i=el('input',{id:'f-'+k,value:v[k]||'',maxLength:80,autocomplete:'off',placeholder:EG[k]?'e.g. '+EG[k]:''});
+    i.oninput=()=>{v[k]=i.value;if(k==='destination'){v['place pick']='0';wx=null;look(700)}save();refresh()};
+    return el('label',{className:k==='destination'||k==='from'?'two':''},cap(k),i);
+  };
+  $('fields').replaceChildren(...CORE.map(box),...extra.map(box),...(!wx&&wxState==='none'?live.map(box):[]));
+  if(wx&&wx.options.length>1){
+    const s=el('select',{id:'f-pick'},...wx.options.map((o,i)=>el('option',{value:i,textContent:o,selected:i===wx.pick})));
+    s.onchange=()=>{v['place pick']=s.value;save();look(0)};
+    $('fields').append(el('label',{className:'two'},'Weather for',s));
+  }
+  $('fields').append(el('p',{id:'hint',role:'status',textContent:hint()}));
+  if(had?.startsWith('f-')&&document.activeElement?.id!==had){const e=$(had);e?.focus();e?.setSelectionRange?.(e.value.length,e.value.length)}
+}
+
+/* ---- weather, only looked up when a script here uses it ---- */
+let wxState='',wxTimer,asked=0;
+const needs=()=>LIVE.some(k=>used.has(k));
+const hint=()=>!needs()?'':wxState==='busy'?'Getting the weather...':wxState==='none'?"Couldn't get weather for that destination. Type it in the boxes above.":wx?'':'Type a real city as the destination to fill in the weather.';
+function setHint(s){const flip=(s==='none')!==(wxState==='none');wxState=s;if(flip)fields();else if($('hint'))$('hint').textContent=hint()}
+function look(wait){
+  clearTimeout(wxTimer);const place=value('destination'),n=++asked;
+  if(!needs()||place.length<2){wx=null;setHint('');return}
+  wxTimer=setTimeout(async()=>{
+    if(!wx)setHint('busy');
+    try{
+      const d=await get('/api/weather?'+new URLSearchParams({place,pick:v['place pick']||'0'}));
+      if(n!==asked)return;
+      wx=d.options.length?d:null;wxState=wx?'ok':'none';
+    }catch{if(n!==asked)return;if(!wx)wxState='none'}
+    fields();refresh();
+  },wait);
+}
+
+/* ---- copying ---- */
 async function copy(text){
   try{await navigator.clipboard.writeText(text);return true}catch{}
-  // Older browsers and plain http pages.
-  const t=el('textarea',{value:text});t.style.position='fixed';document.body.append(t);t.select();
+  const t=el('textarea',{value:text}),had=document.activeElement;t.style.position='fixed';document.body.append(t);t.select();
   let ok=false;try{ok=document.execCommand('copy')}catch{}
-  t.remove();return ok;
+  t.remove();had?.focus();return ok;
 }
-function button(label,text,cls=''){
-  const b=el('button',{type:'button',className:cls,textContent:label});let timer;
-  b.onclick=async()=>{
-    const ok=await copy(text);b.focus();b.textContent=ok?'Copied':"Can't copy";b.classList.toggle('did',ok);
-    $('said').textContent=ok?'Copied':"Your browser blocked copying. Select the text and copy it yourself.";
-    clearTimeout(timer);timer=setTimeout(()=>{b.textContent=label;b.classList.remove('did');$('said').textContent=''},1600);
-  };
-  return b;
+async function take(t){
+  const ok=await copy(filled(t)),m=missing(t);
+  toast(!ok?'Your browser blocked copying. Select the text and copy it yourself.':m.length?'Copied, but this is still blank: '+m.join(', '):'Copied');
+  return ok;
 }
+const flash=b=>{const t=b.textContent;if(t==='Copied')return;b.textContent='Copied';b.classList.add('did');setTimeout(()=>{b.textContent=t;b.classList.remove('did')},1300)};
 function card(s){
-  const lines=s.text.replace(/\r\n?/g,'\n').split('\n'),many=lines.filter(l=>l.trim()).length;
-  const body=many>1&&many<=60
-    ?lines.map(l=>l.trim()?el('div',{className:'line'},el('p',{className:'txt',textContent:l}),button('Copy',l)):el('div',{className:'gap'}))
-    :[el('p',{className:'txt',textContent:s.text})];
-  const a=el('article',{},el('div',{className:'head'},el('h2',{textContent:s.title}),button(many>1?'Copy all':'Copy',s.text,'all')),...body);
-  a.words=(s.title+' '+s.text).toLowerCase();return a;
+  const lines=s.text.replace(/\r\n?/g,'\n').split('\n'),real=lines.filter(l=>l.trim()),many=real.length>1&&real.length<=60;
+  const head=el('div',{className:'head'},el('h3',{textContent:s.title})),a=el('article',{},head);
+  const all=el('button',{textContent:many?'Copy all':'Copy',className:many?'':'go'});all.onclick=async()=>{if(await take(s.text))flash(all)};
+  if(many){
+    const rows=[],step=el('button',{className:'go'});
+    const label=()=>{const i=rows.findIndex(r=>!r.done);step.textContent=i<0?'Start over':'Copy line '+(i+1)+' of '+rows.length;rows.forEach(r=>r.row.classList.toggle('done',r.done))};
+    const use=async r=>{if(await take(r.text)){r.done=true;flash(r.b);label()}};
+    for(const l of lines){
+      if(!l.trim()){a.append(el('div',{className:'gap'}));continue}
+      const p=el('p',{className:'txt'}),b=el('button',{textContent:'Copy'}),row=el('div',{className:'line'},p,b),r={row,b,text:l,done:false};
+      b.onclick=()=>use(r);rows.push(r);paint.push(()=>draw(p,l));a.append(row);
+    }
+    step.onclick=()=>{const r=rows.find(r=>!r.done);if(r)use(r);else{rows.forEach(r=>r.done=false);label()}};
+    label();head.append(step);
+  }else{const p=el('p',{className:'txt'});paint.push(()=>draw(p,s.text));a.append(p)}
+  head.append(all);return a;
 }
-async function get(url){const r=await fetch(url);if(r.status===401)location.replace('/');if(r.status===403)location.replace('/home');if(!r.ok)throw 0;return r.json()}
-Promise.all([get('/api/me'),get('/api/scripts/'+id)]).then(([me,{scripts}])=>{
+
+/* ---- phases ---- */
+let now;const cards=new Map();
+const JET='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 12c0-.9-1.2-1.6-2.8-1.6h-5L9.600 2H7.400l2.700 8.400H5.200L3.300 8H1.600l1 4-1 4h1.700l1.900-2.400h4.900L7.400 22h2.200l5.600-8.400h5c1.600 0 2.800-.7 2.800-1.600z"/></svg>';
+function path(){
+  const n=phases.length,t=$('track');$('path').hidden=n<2;if(n<2)return;
+  const w=Math.max($('path').clientWidth,n*116),lift=id==='flight'||id==='cabin'?38:0,y=x=>lift?64-Math.sin(Math.PI*x)*lift:34;
+  t.style.width=w+'px';const px=i=>(i+.5)*w/n,frac=i=>n>1?i/(n-1):0;
+  let d='';for(let k=0;k<=40;k++){const f=k/40;d+=(k?'L':'M')+(px(0)+f*(px(n-1)-px(0))).toFixed(1)+' '+y(f).toFixed(1)}
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);svg.append(p);
+  t.querySelectorAll('button,svg:not(#jet svg)').forEach(e=>e.remove());t.prepend(svg);
+  phases.forEach((ph,i)=>{const b=el('button',{textContent:ph.name,className:scripts.some(s=>s.phase===ph.id)?'has':''});b.style.left=px(i)+'px';b.style.top=y(frac(i))+'px';b.setAttribute('aria-pressed',ph.id===now);b.onclick=()=>{go(ph.id);t.querySelectorAll('button')[i].focus()};t.append(b)});
+  let j=$('jet');if(!j){j=el('div',{id:'jet'});j.innerHTML=JET;t.append(j)}
+  const i=phases.findIndex(p=>p.id===now);j.hidden=i<0;
+  if(i>=0){j.style.left=px(i)+'px';j.style.top=y(frac(i))+'px';j.firstChild.style.transform='rotate('+(lift?-Math.cos(Math.PI*frac(i))*24:0)+'deg)';
+    $('path').scrollTo({left:px(i)-$('path').clientWidth/2})}
+}
+function go(phase){now=phase;$('find').value='';history.replaceState(null,'','#phase-'+phase);path();list()}
+function list(){
+  const q=$('find').value.trim().toLowerCase(),i=phases.findIndex(p=>p.id===now);
+  const show=scripts.filter(s=>q?(s.title+' '+filled(s.text)).toLowerCase().includes(q):phases.length<2||s.phase===now);
+  $('list').replaceChildren(...show.map(s=>cards.get(s.id)));
+  $('ptitle').textContent=q?'Search results':phases[i]?.name||'Scripts';
+  $('note').textContent=show.length?'':q?'No scripts match that.':scripts.length?'No scripts in this phase yet.':'No scripts here yet. An admin can add them.';$('note').hidden=!!show.length;
+  const nx=!q&&phases[i+1];$('next').hidden=!nx;if(nx)$('next').textContent='Next: '+nx.name;
+}
+$('next').onclick=()=>{go(phases[phases.findIndex(p=>p.id===now)+1].id);$('ptitle').scrollIntoView({block:'center'})};
+$('find').oninput=list;
+
+/* ---- sharing ---- */
+let offered,skip=0;
+const same=x=>[...new Set([...Object.keys(x),...Object.keys(v)])].every(k=>k==='place pick'||(x[k]||'').trim()===(v[k]||'').trim());
+async function check(){
+  if(document.hidden)return;
+  try{const {shared:s}=await get('/api/flight');
+    offered=s;const show=s&&s.by!==me.name&&s.at!==skip&&!same(s.values);$('offer').hidden=!show;
+    if(show){$('otext').textContent=s.by+' shared '+(s.values['flight number']||'a flight')+(s.values.destination?' to '+cap(s.values.destination):'')+'.';if(!$('pass').open)toast($('otext').textContent+' Open the flight details to use it.')}
+  }catch{}
+}
+$('use').onclick=()=>{v={...offered.values};wx=null;save();$('offer').hidden=true;fields();refresh();look(0);toast('Flight details filled in')};
+$('nah').onclick=()=>{skip=offered.at;$('offer').hidden=true};
+$('share').onclick=async()=>{
+  const values=Object.fromEntries(Object.entries(v).filter(([,x])=>x.trim()));
+  if(!Object.keys(values).some(k=>k!=='place pick'))return toast('Fill in the flight details first.');
+  try{await get('/api/flight',{values});toast('Shared. The rest of the crew can use it now.')}catch(e){toast(e.message)}
+};
+$('reset').onclick=()=>{const b=$('reset');if(b.textContent==='New flight'){b.textContent='Clear everything?';return}b.textContent='New flight';v={};wx=null;wxState='';save();fields();refresh();look(0);$('f-flight number').focus()};
+$('reset').onblur=()=>$('reset').textContent='New flight';
+$('pass').ontoggle=()=>$('tog').textContent=$('pass').open?'Hide':'Edit';
+
+Promise.all([get('/api/me'),get('/api/scripts/'+id)]).then(([m,d])=>{
+  me=m;({scripts,phases}=d);KEY='spa-flight-'+me.name.toLowerCase();
+  try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in o)if(typeof o[k]==='string')v[k]=o[k]}catch{}
   const name=me.sections.find(s=>s.id===id).name;
   document.body.className=id;$('name').textContent=name;document.title=name+' - SPA Script Portal';
-  $('list').append(...scripts.map(card));$('find').hidden=scripts.length<4;
-  $('note').textContent=scripts.length?'':'No scripts here yet. An admin can add them.';$('note').hidden=!!scripts.length;
-  $('find').oninput=e=>{
-    const q=e.target.value.trim().toLowerCase();let n=0;
-    for(const a of $('list').children)n+=!(a.hidden=!a.words.includes(q));
-    $('note').hidden=n>0;$('note').textContent=n?'':'No scripts match that.';
-  };
-}).catch(()=>{$('note').textContent="Can't load the scripts. Refresh the page to try again."});
+  if(phases.length&&scripts.some(s=>s.phase===null))phases.push({id:null,name:'Other'});
+  for(const s of scripts){for(const w of s.text.matchAll(WORD))used.add(w[1].toLowerCase());cards.set(s.id,card(s))}
+  $('credit').hidden=!needs();$('find').hidden=scripts.length<4;
+  $('pass').open=!(v['flight number']&&v.destination);
+  const want=phases.find(p=>'#phase-'+p.id===location.hash);
+  now=(want||phases.find(p=>scripts.some(s=>s.phase===p.id))||phases[0]||{}).id;
+  fields();refresh();path();list();look(0);check();
+  new ResizeObserver(path).observe($('path').parentElement);
+  setInterval(check,30000);setInterval(refresh,30000);setInterval(()=>wx&&!document.hidden&&look(0),600000);
+}).catch(e=>{if(e.status===403)location.replace('/home');console.error(e);$('note').textContent="Can't load the scripts. Refresh the page to try again."});
 }
 </script>
 </body>

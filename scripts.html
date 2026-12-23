@@ -6,31 +6,40 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:dark;--ink:#eef5ff;--soft:#a9bfe2;--line:#2c4a83;--cyan:#5cc8e6;--bad:#ffa28f}
+:root{color-scheme:dark;--ink:#eef5ff;--soft:#a9bfe2;--line:#2c4a83;--cyan:#5cc8e6;--bad:#ffa28f;--hue:#4d8df5}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:linear-gradient(#0b3a92,#071a3d 420px) #071a3d;color:var(--ink);font:16px/1.5 Outfit,"Trebuchet MS",sans-serif}
-.wrap{max-width:1180px;margin:auto;padding:22px clamp(14px,4vw,36px) 60px}
+.wrap{max-width:1240px;margin:auto;padding:22px clamp(14px,4vw,36px) 70px}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:21px}.top svg{width:50px;fill:#fff}
 .top a{color:var(--ink);font-size:16px;font-weight:500;padding:10px 6px}.top span+a{margin-left:auto}.top button{font-size:16px}
-h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:600;margin:42px 0 6px}h2{font-size:24px;line-height:1.2;margin:0;font-weight:600}h3{font-size:18px;margin:0;font-weight:600;overflow-wrap:anywhere}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:600;margin:38px 0 6px}h2{font-size:24px;line-height:1.2;margin:0;font-weight:600}h3{font-size:20px;line-height:1.2;margin:0;font-weight:600;flex:1 1 120px;overflow-wrap:anywhere}
 p{margin:0}.soft{color:var(--soft)}
 button,input,select,textarea{font:inherit;color:var(--ink);min-height:44px;border-radius:9px}
 button{border:1.5px solid var(--line);background:none;padding:0 14px;cursor:pointer;font-weight:500}button:hover{border-color:var(--cyan)}
-.go{background:var(--cyan);border-color:var(--cyan);color:#06193a;font-weight:600}
+.go{background:var(--cyan);border-color:var(--cyan);color:#06193a;font-weight:600}.del{color:var(--bad)}
 input,select,textarea{width:100%;padding:0 12px;background:#0d2756;border:1.5px solid #5d7bb0}
-textarea{min-height:300px;padding:12px;resize:vertical;line-height:1.55}
+textarea{min-height:210px;padding:12px;resize:vertical;line-height:1.55}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-label{display:grid;gap:5px;font-weight:500}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,48px);margin-top:28px;align-items:start}
-form{display:grid;gap:14px}.row{display:flex;flex-wrap:wrap;gap:8px}
+label{display:grid;gap:5px;font-weight:500}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .msg{min-height:26px;color:var(--cyan)}.msg.bad{color:var(--bad)}
-#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}#tabs button{padding:8px 4px;line-height:1.2;font-size:15px}
-#tabs [aria-pressed=true]{background:#fff;color:#0a2458;border-color:#fff}
-#list{list-style:none;margin:0;padding:4px 18px;background:#050d20;border-radius:14px}
-#list li{padding:16px 0;display:grid;gap:8px}#list li+li{border-top:1px solid #17294f}
-#list p{color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-#list button{font-size:14px;padding:0 12px}.none{color:var(--soft)}
-@media(max-width:820px){.cols{grid-template-columns:1fr}}@media(max-width:480px){#tabs{grid-template-columns:1fr 1fr}}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:26px 0 24px}
+#tabs button{min-height:64px;text-align:left;font-size:18px;font-weight:600;line-height:1.15;padding:8px 16px;color:var(--c);border-color:var(--c)}
+#tabs [aria-pressed=true]{background:var(--c);color:#06193a}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.edit{background:#0c2450;border-radius:16px;padding:22px;position:sticky;top:14px;display:grid;gap:13px}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:44px;font-size:14px;padding:0 11px;border-radius:22px;color:#b9efd8;border-color:#2f7a68}
+#pre{background:#fff;color:#0a2458;border-radius:12px;padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}#pre mark{background:#d3f1e4;color:inherit;border-radius:5px;padding:1px 4px}#pre mark.no{background:#ffe2ad}
+/* phases run down a flight line */
+#list{position:relative;display:grid;gap:26px;padding-left:34px}#list::before{content:"";position:absolute;left:9px;top:14px;bottom:20px;border-left:3px dashed var(--line)}
+.ph{position:relative}.ph::before{content:"";position:absolute;left:-34px;top:11px;width:21px;height:21px;border-radius:50%;border:4px solid var(--hue);background:#071a3d}.ph.has::before{background:var(--hue)}
+.ph .row button{font-size:14px;padding:0 11px}
+.items{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.items li{display:flex;gap:6px}
+.items .open{flex:1;text-align:left;padding:10px 14px;background:#050d20;border-color:#17294f;line-height:1.35}.items .open[aria-current]{border-color:var(--cyan)}.items b{display:block;font-weight:600;overflow-wrap:anywhere}.items .open span{display:block;color:var(--soft);font-size:14px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.items .up{font-size:14px;padding:0 11px}
+.tools{margin-top:26px}
+dialog{width:min(420px,calc(100vw - 28px));border:0;border-radius:16px;padding:24px;background:#12305f;color:var(--ink)}dialog::backdrop{background:#030a1acc}dialog form{display:grid;gap:14px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}.edit{position:static}}@media(max-width:560px){#tabs,.half{grid-template-columns:1fr 1fr}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -38,79 +47,140 @@ form{display:grid;gap:14px}.row{display:flex;flex-wrap:wrap;gap:8px}
 <div class="wrap">
 <div class="top"><svg viewBox="40 36 672 412" aria-hidden="true"><path d="M45 428C150 372 210 350 272 300C342 244 390 150 403 42C414 95 417 160 408 212C392 258 330 312 240 355C190 379 135 400 98 412C78 419 60 426 45 428z"/><path d="M112 415C285 378 425 300 632 64C602 140 557 235 490 305C424 374 330 405 230 416C185 421 135 421 112 415z"/><path d="M45 428C75 422 95 424 125 424C300 425 400 375 480 325C560 275 610 266 706 250C642 280 620 315 560 360C490 410 400 440 300 441C220 443 120 438 45 428z"/></svg><span><b>south</b>pacific</span><a href="/admin">Crew</a><a href="/home">Sections</a><button id="out">Sign out</button></div>
 <h1>Scripts</h1>
-<p class="soft">What you save here shows up in that section, ready for qualified staff to copy.</p>
+<p class="soft">What you save here goes straight to qualified staff in that section.</p>
+<div id="tabs" role="group" aria-label="Section"></div>
 <div class="cols">
-<form id="f">
+<div>
+<div id="list"></div>
+<div class="row tools"><button class="go" id="addphase">Add a phase</button><button id="starters">Add starter scripts</button></div>
+<div class="row tools"><button id="backup">Download backup</button><button id="restore">Load a backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+<p class="msg" id="lmsg" role="status"></p>
+</div>
+<form id="f" class="edit">
 <h2 id="ft">New script</h2>
-<label>Section<select id="section"></select></label>
+<div class="half"><label>Section<select id="section"></select></label><label>Phase<select id="phase"></select></label></div>
 <label>Title<input id="title" maxlength="80" autocomplete="off" required></label>
 <label>Script<textarea id="text" maxlength="20000" required aria-describedby="tip"></textarea></label>
-<p class="soft" id="tip">Put each message on its own line. Staff can copy one line or the whole script.</p>
-<div class="row"><button class="go" id="save">Add script</button><button type="button" id="clear">Clear</button></div>
+<div><p class="soft" id="tip">Put each message on its own line. Tap a word to add it, and it fills itself in from the flight details. Make your own too: {meal} gives staff a Meal box to fill in.</p></div>
+<div class="chips" id="chips"></div>
+<div id="prebox" hidden><p class="soft">Preview with a sample flight</p><div id="pre"></div></div>
+<div class="row"><button class="go" id="save">Add script</button><button type="button" id="clear">Clear</button><button type="button" class="del" id="del" hidden>Delete script</button></div>
 <p class="msg" id="msg" role="status"></p>
 </form>
-<div><div id="tabs" role="group" aria-label="Show scripts for"></div><ul id="list"></ul></div>
 </div>
 </div>
+<dialog id="dlg" aria-labelledby="dt"><form id="df">
+<h2 id="dt"></h2>
+<label>Name<input id="pname" maxlength="30" autocomplete="off" required placeholder="e.g. Turbulence"></label>
+<p class="msg bad" id="dm" role="alert" hidden></p>
+<div class="row"><button class="go">Save phase</button><button type="button" id="no">Cancel</button><button type="button" class="del" id="pdel">Delete phase</button></div>
+</form></dialog>
 <script>
 {
 const $=i=>document.getElementById(i);
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
-const say=(t,bad)=>{$('msg').textContent=t;$('msg').classList.toggle('bad',!!bad)};
+const put=(i,t,bad)=>{$(i).textContent=t;$(i).classList.toggle('bad',!!bad)},say=(t,b)=>put('msg',t,b),tell=(t,b)=>put('lmsg',t,b);
 async function call(url,body){
   let r,d;
   try{r=await fetch(url,body?{method:'POST',headers:{'X-Portal':'1','Content-Type':'application/json'},body:JSON.stringify(body)}:{});d=await r.json()}
   catch{throw Error("Can't reach the server. Is it still running?")}
   // Stay on the page, so a half-written script is never lost.
-  if(r.status===401)throw Error('Your sign-in ended. Sign in again in another tab, then come back and save.');
+  if(r.status===401)throw Error('Your sign-in ended. Sign in again in another tab, then come back and try again.');
   if(!r.ok)throw Error(d.error);
   return d;
 }
-let sections=[],now,editing=null,clean='';
+const tries=(f,out=tell)=>async(...a)=>{try{await f(...a)}catch(e){out(e.message,1)}};
+const HUES={flight:'#7fb0ff',cabin:'#5fd0e4',security:'#eef5ff',ground:'#ffd166'};
+const SAMPLE={'flight number':'SP204',from:'Auckland',destination:'Nadi',gate:'4','departure time':'6:30 PM','flight time':'3 hours',aircraft:'Airbus A320',captain:'Captain Mango',weather:'partly cloudy',temperature:'84°F (29°C)',wind:'12 mph (19 km/h)','local time':'9:15 PM',greeting:'good evening','my name':'Skyler'};
+let sections=[],now,data={phases:[],scripts:[]},editing=null,clean='';
 const typed=()=>$('title').value+'\n'+$('text').value,dirty=()=>typed()!==clean;
-function fill(s){
-  editing=s?s.id:null;$('title').value=s?s.title:'';$('text').value=s?s.text:'';if(s)$('section').value=s.section;
-  $('ft').textContent=s?'Edit script':'New script';$('save').textContent=s?'Save changes':'Add script';$('clear').textContent=s?'Cancel':'Clear';clean=typed();
+const guard=()=>{if(!dirty())return false;say("Save or clear the script you're writing first.",1);$('f').scrollIntoView({block:'nearest'});return true};
+const armed=(b,t,f)=>{const was=b.textContent;b.onclick=()=>{if(b.textContent===was){b.textContent=t;return}b.textContent=was;f()};b.onblur=()=>b.textContent=was};
+
+async function phasesFor(section,pick){
+  const list=section===now?data.phases:(await call('/api/scripts/'+section)).phases;
+  if($('section').value!==section)return;
+  $('phase').replaceChildren(...list.map(p=>el('option',{value:p.id,textContent:p.name})),el('option',{value:'',textContent:'Other'}));
+  $('phase').value=pick??list[0]?.id??'';
 }
-async function show(id){
-  const {scripts}=await call('/api/scripts/'+id);
-  now=id;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.value===id);
-  const name=sections.find(s=>s.id===id).name;
-  $('list').replaceChildren(...scripts.map((s,i)=>{
-    const act=(t,f)=>{const b=el('button',{textContent:t,type:'button'});b.onclick=()=>f(b);b.setAttribute('aria-label',t+': '+s.title);return b};
-    const row=el('div',{className:'row'},act('Edit',()=>{
-      if(dirty())return say("Save or clear the script you're writing first.",1);
-      fill(s);say('');$('title').focus();
-    }));
-    if(i)row.append(act('Move up',async()=>{try{await call('/api/scripts/move',{id:s.id});await show(id)}catch(e){say(e.message,1)}}));
-    const del=act('Delete',async b=>{
-      if(b.textContent==='Delete'){b.textContent='Delete for good?';b.ariaLabel='Delete for good: '+s.title;return}
-      try{await call('/api/scripts/remove',{id:s.id});if(editing===s.id)editing=null,$('ft').textContent='New script',$('save').textContent='Add script';await show(id);say(s.title+' was deleted.')}catch(e){say(e.message,1)}
-    });
-    del.onblur=()=>{del.textContent='Delete';del.ariaLabel='Delete: '+s.title};row.append(del);
-    return el('li',{},el('h3',{textContent:s.title}),el('p',{textContent:s.text}),row);
+function preview(){
+  const t=$('text').value,p=$('pre');p.replaceChildren();let at=0;
+  for(const m of t.matchAll(/\{([A-Za-z][A-Za-z0-9 ]{0,29})\}/g)){
+    const k=m[1].toLowerCase();let x=SAMPLE[k];if(k==='greeting'&&/^[A-Z]/.test(m[1]))x='Good evening';
+    p.append(t.slice(at,m.index),el('mark',{className:x?'':'no',textContent:x||'['+k+']'}));at=m.index+m[0].length}
+  p.append(t.slice(at));$('prebox').hidden=!t.trim();
+}
+async function fill(s,phase){
+  editing=s?s.id:null;$('title').value=s?s.title:'';$('text').value=s?s.text:'';clean=typed();
+  $('ft').textContent=s?'Edit script':'New script';$('save').textContent=s?'Save changes':'Add script';$('clear').textContent=s?'Cancel':'Clear';$('del').hidden=!s;
+  $('section').value=now;preview();marks();await phasesFor(now,s?s.phase??'':phase);
+}
+const marks=()=>{for(const b of document.querySelectorAll('.open'))b.toggleAttribute('aria-current',+b.value===editing)};
+async function show(id=now){
+  const d=await call('/api/scripts/'+id);data=d;now=id;
+  document.body.style.setProperty('--hue',HUES[id]);
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.value===id);
+  const loose=d.scripts.some(s=>s.phase===null),groups=[...d.phases,...(loose?[{id:null,name:'Other'}]:[])];
+  $('list').replaceChildren(...groups.map((p,i)=>{
+    const mine=d.scripts.filter(s=>s.phase===p.id);
+    const act=(t,f,cls='')=>{const b=el('button',{textContent:t,onclick:f,className:cls});b.setAttribute('aria-label',t+': '+p.name);return b};
+    const head=el('div',{className:'row'},el('h3',{textContent:p.name}),act('Add script',tries(async()=>{if(guard())return;await fill(null,p.id??'');say('');$('title').focus()})));
+    if(p.id!==null){
+      if(i)head.append(act('Move up',tries(async()=>{await call('/api/phases/move',{id:p.id});await show()})));
+      head.append(act('Edit',()=>ask(p)));
+    }
+    return el('section',{className:'ph'+(mine.length?' has':'')},head,el('ul',{className:'items'},...mine.map((s,j)=>{
+      const open=el('button',{className:'open',value:s.id},el('b',{textContent:s.title}),el('span',{textContent:s.text.split('\n')[0]}));
+      open.onclick=tries(async()=>{if(guard())return;await fill(s);say('');$('title').focus();$('f').scrollIntoView({block:'nearest'})});
+      const li=el('li',{},open);
+      if(j){const u=el('button',{className:'up',textContent:'Move up',onclick:tries(async()=>{await call('/api/scripts/move',{id:s.id});await show()})});u.setAttribute('aria-label','Move up: '+s.title);li.append(u)}
+      return li;
+    })));
   }));
-  if(!scripts.length)$('list').append(el('li',{className:'none',textContent:'No scripts for '+name+' yet.'}));
+  marks();
 }
 $('f').onsubmit=async e=>{e.preventDefault();
-  const section=$('section').value,title=$('title').value.trim(),was=editing;$('save').disabled=true;
-  try{await call('/api/scripts/save',{...(was?{id:was}:{}),section,title,text:$('text').value});fill();$('section').value=section;say(title+(was?' was saved.':' was added.'));await show(section)}
+  const section=$('section').value,phase=$('phase').value?+$('phase').value:null,title=$('title').value.trim(),was=editing;$('save').disabled=true;
+  try{await call('/api/scripts/save',{...(was?{id:was}:{}),section,phase,title,text:$('text').value});clean=typed();await show(section);await fill(null,phase??'');say(title+(was?' was saved.':' was added.'))}
   catch(x){say(x.message,1)}
   $('save').disabled=false;
 };
-$('clear').onclick=()=>{fill();say('')};
-$('out').onclick=async()=>{
-  if(dirty())return say("Save or clear the script you're writing first.",1);
-  try{await call('/api/logout',{});location.replace('/')}catch(x){say(x.message,1)}
-};
+$('clear').onclick=tries(async()=>{await fill();say('')},say);
+armed($('del'),'Delete for good?',tries(async()=>{const t=$('title').value;await call('/api/scripts/remove',{id:editing});await show();await fill();say(t+' was deleted.')},say));
+$('section').onchange=tries(()=>phasesFor($('section').value),say);
+$('text').oninput=preview;
+$('chips').append(...Object.keys(SAMPLE).map(k=>el('button',{type:'button',textContent:k,onclick:()=>{
+  const t=$('text');t.setRangeText('{'+(k==='greeting'?'Greeting':k)+'}',t.selectionStart,t.selectionEnd,'end');t.focus();preview()}})));
+
+let ph;
+function ask(p){ph=p;$('dt').textContent=p?'Edit phase':'New phase';$('pname').value=p?p.name:'';$('pdel').hidden=!p;$('dm').hidden=true;$('dlg').showModal();$('pname').focus()}
+const oops=t=>{$('dm').textContent=t;$('dm').hidden=false};
+const after=async()=>{await show();const keep=$('phase').value;if($('section').value===now)await phasesFor(now,data.phases.some(p=>p.id===+keep)?keep:'')};
+$('addphase').onclick=()=>ask();$('no').onclick=()=>$('dlg').close();
+$('df').onsubmit=async e=>{e.preventDefault();const name=$('pname').value;
+  try{await call('/api/phases/save',ph?{id:ph.id,name}:{section:now,name});$('dlg').close();await after();tell(name.trim()+(ph?' was saved.':' was added.'))}catch(x){oops(x.message)}};
+armed($('pdel'),'Delete? Scripts move to Other',async()=>{try{await call('/api/phases/remove',{id:ph.id});$('dlg').close();await after();tell(ph.name+' was deleted. Its scripts are safe.')}catch(x){oops(x.message)}});
+
+$('starters').onclick=tries(async()=>{const {added}=await call('/api/scripts/starters',{section:now});await after();tell(added?added+' starter scripts were added. Edit them however you like.':'The starter scripts are already here.')});
+$('backup').onclick=tries(async()=>{
+  const d=await call('/api/backup'),a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'})),download:'spa-scripts-backup.json'});
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);tell(d.scripts.length+' scripts saved to spa-scripts-backup.json.');
+});
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=tries(async e=>{
+  const f=e.target.files[0];if(!f)return;let d;const text=await f.text();e.target.value='';
+  try{d=JSON.parse(text)}catch{throw Error("That isn't a script backup from this portal.")}
+  const {added}=await call('/api/import',d);await after();tell(added+' scripts were added from the backup.');
+});
+$('out').onclick=tries(async()=>{if(guard())return;await call('/api/logout',{});location.replace('/')});
 addEventListener('beforeunload',e=>{if(dirty())e.preventDefault()});
-fill();
-call('/api/me').then(d=>{
+clean=typed();
+call('/api/me').then(async d=>{
   sections=d.sections;
   $('section').append(...sections.map(s=>el('option',{value:s.id,textContent:s.name})));
-  $('tabs').append(...sections.map(s=>el('button',{type:'button',value:s.id,textContent:s.name,onclick:()=>show(s.id).then(()=>{if(!dirty()&&!editing)$('section').value=s.id}).catch(e=>say(e.message,1))})));
-  return show(sections[0].id);
-}).catch(e=>say(e.message,1));
+  $('tabs').append(...sections.map(s=>{const b=el('button',{value:s.id,textContent:s.name,onclick:tries(async()=>{await show(s.id);tell('');if(!dirty()&&!editing)await fill()})});b.style.setProperty('--c',HUES[s.id]);return b}));
+  await show(sections[0].id);await fill();
+}).catch(e=>tell(e.message,1));
 }
 </script>
 </body>
