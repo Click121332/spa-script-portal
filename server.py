@@ -51,8 +51,8 @@ def open_db():
 
 
 def problem_with_password(p):
-    if not isinstance(p, str) or not 8 <= len(p) <= 128:
-        return "Use a password of 8 to 128 characters."
+    if not isinstance(p, str) or not 4 <= len(p) <= 128:
+        return "Use a password of 4 to 128 characters."
 
 
 def first_admin(con):
