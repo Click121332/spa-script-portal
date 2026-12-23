@@ -3,7 +3,7 @@
 Accounts are kept in data/portal.db, which git ignores. Passwords are stored
 as salted scrypt hashes, never as text.
 """
-import getpass, hashlib, hmac, json, os, re, secrets, sqlite3, sys, threading, time
+import hashlib, hmac, json, os, re, secrets, sqlite3, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -59,23 +59,13 @@ def first_admin(con):
     if con.execute("SELECT 1 FROM users WHERE role='admin'").fetchone():
         return
     name = os.environ.get("PORTAL_ADMIN", "Andrew")
-    password = os.environ.get("PORTAL_ADMIN_PASSWORD")
-    if password is None:
-        print(f"\nFirst run: choose the password for the admin account '{name}'.")
-        print("Nothing shows while you type. That is normal.")
-        while True:
-            password = getpass.getpass("Password: ")
-            bad = problem_with_password(password)
-            if bad:
-                print(bad)
-            elif password != getpass.getpass("Type it again: "):
-                print("Those did not match. Try again.")
-            else:
-                break
-    elif problem_with_password(password):
+    # Starter password. This repo is public, so change it in the admin portal
+    # before you make the port public.
+    password = os.environ.get("PORTAL_ADMIN_PASSWORD", "1234")
+    if problem_with_password(password):
         sys.exit(problem_with_password(password))
     con.execute("INSERT INTO users(name,password,role) VALUES(?,?,'admin')", (name, hash_password(password)))
-    print(f"Admin account '{name}' is ready.\n")
+    print(f"Admin account '{name}' is ready. Change its starter password before you share the link.\n")
 
 
 class Oops(Exception):
